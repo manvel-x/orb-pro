@@ -1,0 +1,1917 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Liquid Glass Orb Pro</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Orb Pro">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#fff;color:#1c1e26;font-family:system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.glass{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 1px #fff,inset 0 -8px 16px rgba(120,135,165,.08),0 10px 30px rgba(40,50,80,.16)}
+#gear{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;width:48px;height:48px;border-radius:50%;color:inherit;font-size:22px;cursor:pointer}
+#panel{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:420px;max-height:72vh;overflow:auto;margin:auto;padding:20px;border-radius:30px;display:none}
+#panel.open{display:block;z-index:2}
+h2{font-size:19px}
+header{display:flex;justify-content:space-between;align-items:center}
+h3{font-size:12px;letter-spacing:.04em;opacity:.6;margin:16px 0 6px}
+button{font:inherit;color:inherit;cursor:pointer}
+#close{width:32px;height:32px;border:0;border-radius:50%;background:rgba(128,128,140,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips h3{flex-basis:100%;margin:6px 0 0}
+.chips button{padding:9px 13px;border-radius:18px;border:1px solid rgba(128,128,140,.35);background:rgba(255,255,255,.14);font-size:14px}
+.chips button.on{background:#1c1e24;border-color:#1c1e24;color:#fff}
+body.dark .chips button.on{background:#f2f2f4;border-color:#f2f2f4;color:#111}
+.file{padding:8px 13px;border-radius:14px;border:1px solid rgba(128,128,140,.35);font-size:14px}
+body.dark{color:#fff}
+body.dark .glass{background:rgba(30,32,44,.55);border-color:rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+body.dark #reset{background:rgba(255,255,255,.12)}
+label{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 0;font-size:15px}
+input{accent-color:#6b7079}
+input[type=range]{width:55%}
+#reset{width:100%;margin-top:10px;padding:10px;border-radius:14px;border:1px solid rgba(40,50,80,.15);background:rgba(255,255,255,.7);color:inherit;font:inherit}
+#hint{position:fixed;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));text-align:center;font-size:14px;opacity:.55;pointer-events:none;transition:opacity .8s}
+#lang{width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(128,128,140,.35);background:rgba(255,255,255,.7);color:#111;font:inherit}
+#parts button{min-width:46px}
+#panes{position:fixed;inset:0;z-index:3;display:none;gap:3px;background:#8a8d96;padding-top:env(safe-area-inset-top)}
+#panes.open{display:grid}
+#panes iframe{width:100%;height:100%;min-height:0;min-width:0;border:0}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;padding:4px;border-radius:30px;color:#111;white-space:nowrap}
+#bar button{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.55);font-size:17px}
+#tools{display:flex;align-items:center;gap:4px}
+#bar.shut #tools{display:none}
+#panes{user-select:none;-webkit-user-select:none}
+.grip{position:absolute;width:64px;height:30px;transform:translate(-50%,-50%);touch-action:none;z-index:1;display:flex;align-items:center;justify-content:center}
+.grip::after{content:'';width:52px;height:9px;border-radius:9px;background:linear-gradient(90deg,#ffb36b,#ff6fa8,#b98aff,#5fb8ff,#6fe8c8);border:2px solid #fff;box-shadow:0 2px 10px rgba(60,40,120,.4)}
+.grip.col{width:30px;height:64px;cursor:col-resize}
+.grip.col::after{width:9px;height:52px}
+.grip.row{cursor:row-resize}
+.guide{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 8px}
+.guide figure{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.guide figure svg{height:51px}
+.guide figcaption{font-size:12px;line-height:1.35}
+.turn{font-size:28px;opacity:.6}
+.note{font-size:12px;text-align:center;opacity:.75;margin:0 0 10px}
+#tip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:min(330px,88%);padding:18px;border-radius:28px;background:rgba(255,255,255,.88)!important;color:#111}
+#tip[hidden]{display:none}
+#ok{width:100%;padding:10px;border:0;border-radius:14px;background:#1c1e24;color:#fff}
+#count{min-width:16px;text-align:center}
+body.clean #gear,body.clean #hint.off{display:none}
+/* կիսված էկրան. ծիածանագույն թափանցիկ հեղուկ ապակի */
+#panes{gap:7px;padding:calc(7px + env(safe-area-inset-top)) 7px calc(7px + env(safe-area-inset-bottom));
+  background:linear-gradient(125deg,#ffb36baa,#ff6fa8aa,#b98affaa,#5fb8ffaa,#6fe8c8aa,#ffe27aaa,#ffb36baa) 0 0/300% 300%,#fff;
+  animation:flow 9s linear infinite}
+#panes iframe{border-radius:26px;background:#fff;box-shadow:0 0 0 1px #fff,0 0 14px rgba(255,255,255,.9),0 6px 18px rgba(90,60,160,.22)}
+@keyframes flow{from{background-position:0% 0%,0 0}to{background-position:300% 0%,0 0}}
+#bar,#parts button{border:1px solid rgba(255,255,255,.95);
+  background:linear-gradient(120deg,#ffb36b66,#ff6fa866,#b98aff66,#5fb8ff66,#6fe8c866);
+  box-shadow:inset 0 2px 3px #fff,inset 0 -6px 10px rgba(255,255,255,.35),0 4px 14px rgba(120,90,200,.3);
+  backdrop-filter:blur(14px) saturate(1.8);-webkit-backdrop-filter:blur(14px) saturate(1.8)}
+@media (prefers-reduced-motion:reduce){#panes{animation:none}}
+#err{position:fixed;bottom:20px;width:100%;text-align:center}
+#title{width:55%;font:inherit;padding:7px 10px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit}
+.chips button.dot{width:44px;height:44px;padding:0;border-radius:50%;background-size:cover;background-position:center;font-size:12px}
+.chips button.dot.on{outline:3px solid #7a6bff;outline-offset:2px}
+#gbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:10px;padding:8px;border-radius:30px;z-index:5}
+#gbar button{width:46px;height:46px;border-radius:50%;border:0;background:#fff8;font-size:19px}
+body.grid #gbar{display:flex}body.grid #gear{display:none}
+.mode{margin:14px 0;padding:6px 12px 12px;border:1.5px solid #8b7bff55;border-radius:18px;background:#8b7bff12}
+#panes.open:not(:has(#bar.shut)){padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Ջրի ապակե կաթիլ. սեղմեք կամ քաշեք"></canvas>
+<canvas id="party" aria-hidden="true"></canvas>
+<button id="gear" class="glass" aria-label="Կարգավորումներ">⚙</button>
+<div id="panel" class="glass">
+  <header><h2>Կարգավորումներ</h2><button id="close" aria-label="Փակել">✕</button></header>
+  <h3>Լեզու · Language</h3>
+  <select id="lang"><option value="hy">Հայերեն</option><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="zh">中文</option><option value="ar">العربية</option><option value="pt">Português</option><option value="tr">Türkçe</option><option value="uk">Українська</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select>
+  <h3>Արագ գործողություններ</h3>
+  <div class="chips" id="quick"><button id="surprise">Անակնկալ</button><button id="clean">Մաքուր էկրան</button><button id="shot">Պահպանել նկարը</button><button id="undo">Հետ բերել նախորդը</button><button id="show">Ավտոցուցադրություն</button><button id="breathe">Շնչառության ռեժիմ</button></div>
+  <label>Անակնկալի տոնախմբություն<input type="checkbox" id="fest"></label>
+  <h3>Փուչիկներ և կաթիլներ</h3>
+  <label>Ցուցադրել փուչիկները<input type="checkbox" id="bubbles"></label>
+  <label>Ցուցադրել կաթիլները<input type="checkbox" id="showdrops"></label>
+  <div id="split" class="mode"><h3>Կիսել էկրանը</h3>
+  <div class="guide">
+    <figure><svg viewBox="0 0 48 72" width="34" height="51"><rect x="3" y="3" width="42" height="66" rx="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M7 36h34" stroke="#b98aff" stroke-width="4"/><circle cx="24" cy="21" r="8" fill="#5fb8ff"/><circle cx="24" cy="52" r="8" fill="#ff6fa8"/></svg><figcaption>Ուղիղ պահեք՝ մասերը իրար տակ</figcaption></figure>
+    <span class="turn">⟳</span>
+    <figure><svg viewBox="0 0 72 48" width="51" height="34"><rect x="3" y="3" width="66" height="42" rx="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M36 7v34" stroke="#b98aff" stroke-width="4"/><circle cx="20" cy="24" r="8" fill="#5fb8ff"/><circle cx="52" cy="24" r="8" fill="#ff6fa8"/></svg><figcaption>Հորիզոնական պահեք՝ մասերը կողք կողքի</figcaption></figure>
+  </div>
+  <p class="note">Քաշեք գունավոր բռնակը՝ մասի չափը փոխելու համար</p>
+  <div class="chips" id="parts"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div>
+  <div class="chips"><button id="fruits">Մրգային էկրան</button></div></div>
+  <div id="multi" class="mode">
+  <h3>Բազմապակի ռեժիմ</h3>
+  <div class="chips" id="gset"><button data-g="0">Բոլորը</button><button data-g="1">Մրգեր</button><button data-g="2">Սլայմ, ավազ և օձ</button><button data-g="3">Ժելե</button></div>
+  <div class="chips" id="gcount"><button data-n="4">4</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="12">12</button><button data-n="16">16</button><button data-n="20">20</button></div></div>
+  <h3>Իմ ընտրանին</h3>
+  <div class="chips" id="favs"><button data-slot="1">★ 1</button><button data-slot="2">★ 2</button><button data-slot="3">★ 3</button><button id="keep">Հիշել այս տեսքը</button></div>
+  <h3>Գնդի տեսակը</h3>
+  <div class="chips" id="style">
+    <h3>Էկզոտիկ մրգեր</h3><button data-v="48">Կիվի</button><button data-v="49">Վիշապի միրգ</button><button data-v="50">Մարակույա</button><button data-v="51">Նուռ</button><button data-v="52">Ձմերուկ</button><button data-v="53">Նարինջ</button><button data-v="54">Մանգո</button><button data-v="55">Պապայա</button><button data-v="56">Լիչի</button><button data-v="57">Աստղամիրգ</button><button data-v="58">Կոկոս</button><button data-v="59">Թուզ</button>
+    <h3>Արջուկներ</h3><button data-v="72">Թավշյա արջուկ</button><button data-v="73">Պանդա</button><button data-v="74">Բևեռային արջուկ</button><button data-v="75">Ժելե արջուկ</button>
+    <h3>Ժելե</h3><button data-v="67">Ելակի ժելե</button><button data-v="68">Նարնջի ժելե</button><button data-v="69">Լայմի ժելե</button><button data-v="70">Հապալասի ժելե</button><button data-v="71">Խաղողի ժելե</button>
+    <h3>Սլայմ, ավազ և օձ</h3><button data-v="60">Կանաչ սլայմ</button><button data-v="61">Վարդագույն սլայմ</button><button data-v="62">Կապույտ սլայմ</button><button data-v="63">Ոսկե ավազ</button><button data-v="64">Գունավոր ավազ</button><button data-v="65">Կանաչ օձ</button><button data-v="66">Կորալե օձ</button>
+    <h3>Դասական գնդեր</h3>
+    <button data-v="0">Ջրի կաթիլ</button><button data-v="1">Բյուրեղ</button><button data-v="2">Լույսի ալիք</button><button data-v="3">Ծիածան</button><button data-v="4">Մարգարիտ</button><button data-v="5">Հեղուկ մետաղ</button><button data-v="6">Գալակտիկա</button><button data-v="7">Լավա</button><button data-v="8">Հյուսիսափայլ</button><button data-v="9">Պղպջակ</button><button data-v="10">Օվկիանոս</button><button data-v="11">Ոսկի</button><button data-v="12">Պլազմա</button><button data-v="13">Արև</button><button data-v="14">Լուսին</button><button data-v="15">Սառույց</button><button data-v="16">Նեոն</button><button data-v="17">Թանաք</button><button data-v="18">Օպալ</button><button data-v="19">Դիսկո</button><button data-v="20">Զմրուխտ</button><button data-v="21">Ռուբին</button><button data-v="22">Երկիր</button><button data-v="23">Յուպիտեր</button><button data-v="24">Կարամել</button><button data-v="25">Հրավառություն</button><button data-v="26">Մեղրախորիսխ</button><button data-v="27">Ջրահարս</button>
+  </div>
+  <h3>Պաստառներ</h3>
+  <div class="chips" id="wall">
+    <button data-v="0">Ավտոմատ</button>
+    <h3>Liquid Glass</h3>
+    <button data-v="1">Լիլա</button><button data-v="2">Արևածագ</button><button data-v="3">Ծովալիք</button><button data-v="4">Գիշեր</button><button data-v="5">Մետաքս</button><button data-v="6">Կաթիլներ</button>
+    <button data-v="13">Դաղձ</button><button data-v="14">Դեղձ</button><button data-v="15">Սափֆիր</button><button data-v="16">Պրիզմա</button><button data-v="17">Ակոսավոր ապակի</button><button data-v="18">Նեոնային լույսեր</button>
+    <h3>Սովորական</h3>
+    <button data-v="7">Սպիտակ</button><button data-v="8">Սև</button><button data-v="9">Մոխրագույն</button><button data-v="10">Երկինք</button><button data-v="11">Մայրամուտ</button><button data-v="12">Բեժ</button>
+    <button data-v="19">Սակուրա</button><button data-v="20">Ծովափ</button><button data-v="21">Լեռներ</button><button data-v="22">Անտառ</button><button data-v="23">Մարմար</button><button data-v="24">Աստղային երկինք</button>
+  </div>
+  <h3>Էֆեկտներ այս գնդի համար</h3>
+  <label>Մատի էֆեկտ<input type="checkbox" id="fxFinger"></label>
+  <label>Փայլեր<input type="checkbox" id="fxShine"></label>
+  <label>Շողքի հետք<input type="checkbox" id="fxTrail"></label>
+  <div class="chips"><button id="fxAll">Կիրառել բոլոր գնդերի վրա</button><button id="fxNone">Անջատել բոլոր էֆեկտները</button></div>
+  <label>Շողքի չափը<input type="range" id="glow" min="40" max="220"></label>
+  <h3>Փայլերի գույնը</h3>
+  <div class="chips" id="sparkc"><button data-v="0">Գունավոր</button><button data-v="1">Ոսկեգույն</button><button data-v="2">Վարդագույն</button><button data-v="3">Կապույտ</button><button data-v="4">Կանաչ</button></div>
+  <h3>Գունային գամմա</h3>
+  <div class="chips" id="palette">
+    <button data-v="0">Թափանցիկ</button><button data-v="1">Արևածագ</button><button data-v="2">Օվկիանոս</button><button data-v="3">Զմրուխտ</button><button data-v="4">Վարդ</button><button data-v="5">Ոսկի</button><button data-v="6">Լավանդա</button><button data-v="7">Կորալ</button><button data-v="8">Դաղձ</button><button data-v="9">Կեսգիշեր</button><button data-v="10">Շոկոլադ</button><button data-v="11">Նեոն</button><button data-v="12">Անտառ</button><button data-v="13">Ծիածան</button>
+  </div>
+  <h3>Փուչիկներ</h3>
+  <div class="chips" id="bcolor"><button data-v="0">Գունավոր</button><button data-v="1">Թափանցիկ</button><button data-v="2">Ծիածան</button></div>
+  <label>Քանակը<input type="range" id="balls" min="0" max="10"></label>
+  <label>Փուչիկների չափը<input type="range" id="bsize" min="50" max="200"></label>
+  <label>Փուչիկների արագությունը<input type="range" id="bspeed" min="20" max="300"></label>
+  <div class="chips" id="bdir"><button data-v="0">Դեպի վեր</button><button data-v="1">Դեպի վար</button><button data-v="2">Ազատ</button></div>
+  <h3>Ձևը</h3>
+  <div class="chips" id="shape"><button data-v="0">Կլոր</button><button data-v="1">Կաթիլ</button><button data-v="2">Ձվաձև</button><button data-v="3">Սիրտ</button><button data-v="4">Աստղ</button><button data-v="5">Քառակուսի</button><button data-v="6">Վեցանկյուն</button><button data-v="7">Եռանկյուն</button><button data-v="8">Ծաղիկ</button><button data-v="9">Ադամանդ</button><button data-v="10">Պատիճ</button><button data-v="11">Երեքնուկ</button><button data-v="12">Կիսալուսին</button><button data-v="13">Խաչ</button><button data-v="14">Հնգանկյուն</button><button data-v="15">Ութանկյուն</button><button data-v="16">Ամպ</button><button data-v="17">Անվերջություն</button><button data-v="38">Արջուկ</button></div>
+  <h3>Տեսքը</h3>
+  <label>Չափս<input type="range" id="size" min="30" max="190"></label>
+  <div class="chips" id="sizes"><button data-v="35">XS</button><button data-v="60">S</button><button data-v="90">M</button><button data-v="125">L</button><button data-v="155">XL</button><button data-v="190">XXL</button></div>
+  <label>Բեկում<input type="range" id="bend" min="20" max="180"></label>
+  <label>Ծիածանի երանգ<input type="range" id="prism" min="0" max="100"></label>
+  <label>Գրություն<input type="checkbox" id="text"></label>
+  <label>Իմ գրությունը<input type="text" id="title" maxlength="24"></label>
+  <label>Իմ ֆոնը<span class="file">Ընտրել նկար</span><input type="file" id="photo" accept="image/*" hidden></label>
+  <h3>Շարժումը</h3>
+  <div class="chips" id="mood"><button data-m="9,60,8">Հանգիստ</button><button data-m="7,100,18">Բնական</button><button data-m="4,150,45">Խաղացկուն</button><button data-m="1,200,30">Դոնդող</button></div>
+  <h3>Ինքնաշարժ</h3>
+  <div class="chips" id="path"><button data-v="0">Լողալ</button><button data-v="1">Շրջան</button><button data-v="2">Ութաձև</button><button data-v="3">Ցատկոտել</button></div>
+  <label>Մածուցիկություն<input type="range" id="thick" min="1" max="10"></label>
+  <label>Ծփանք<input type="range" id="wobble" min="20" max="200"></label>
+  <label>Հեղուկ կաթիլներ<input type="range" id="liquid" min="0" max="8"></label>
+  <label>Լողալ<input type="range" id="float" min="0" max="100"></label>
+  <label>Ձգողականություն<input type="checkbox" id="gravity"></label>
+  <div class="chips"><button id="revive">Վերածնել</button></div>
+  <label>Ձայն<input type="checkbox" id="sound"></label>
+  <label>Ձայնի ուժ<input type="range" id="volume" min="0" max="100"></label>
+  <div class="chips" id="tone"><button data-v="0">Ավտոմատ</button><button data-v="1">Կաթոց</button><button data-v="2">Զանգ</button><button data-v="3">Շունչ</button><button data-v="4">Կախարդանք</button><button data-v="5">Մարիմբա</button><button data-v="6">Տավիղ</button><button data-v="7">Տիեզերք</button><button data-v="8">Պայթյուն</button><button data-v="9">Երաժշտական տուփ</button><button data-v="10">Թմբուկ</button><button data-v="11">Թռչուն</button><button data-v="12">Ռետրո</button><button data-v="13">Գոնգ</button><button data-v="14">Դաշնամուր</button></div>
+  <label>Թրթռոց<input type="checkbox" id="vibe"></label>
+  <div class="chips" id="power"><button data-v="0">Թույլ</button><button data-v="1">Միջին</button><button data-v="2">Ուժեղ</button><button data-v="3">Կրկնակի</button><button data-v="4">Սրտի զարկ</button></div>
+  <button id="reset">Վերականգնել սկզբնականը</button>
+</div>
+<div id="gbar" class="glass"><button id="gexit" aria-label="✕">✕</button><button id="gmix" aria-label="shuffle">🎲</button></div>
+<div id="hint">Հպեք կամ քաշեք գունդը</div>
+<div id="err"></div>
+<div id="panes"><div id="tip" class="glass">
+  <div class="guide">
+    <figure><svg viewBox="0 0 48 72" width="34" height="51"><rect x="3" y="3" width="42" height="66" rx="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M7 36h34" stroke="#b98aff" stroke-width="4"/><circle cx="24" cy="21" r="8" fill="#5fb8ff"/><circle cx="24" cy="52" r="8" fill="#ff6fa8"/></svg><figcaption>Ուղիղ պահեք՝ մասերը իրար տակ</figcaption></figure>
+    <span class="turn">⟳</span>
+    <figure><svg viewBox="0 0 72 48" width="51" height="34"><rect x="3" y="3" width="66" height="42" rx="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M36 7v34" stroke="#b98aff" stroke-width="4"/><circle cx="20" cy="24" r="8" fill="#5fb8ff"/><circle cx="52" cy="24" r="8" fill="#ff6fa8"/></svg><figcaption>Հորիզոնական պահեք՝ մասերը կողք կողքի</figcaption></figure>
+  </div>
+  <p class="note">Քաշեք գունավոր բռնակը՝ մասի չափը փոխելու համար</p>
+  <button id="ok">OK</button>
+</div>
+<div id="bar" class="glass">
+  <div id="tools">
+    <button id="merge" aria-label="✕">✕</button>
+    <button id="less" aria-label="−">−</button><b id="count">2</b><button id="more" aria-label="+">+</button>
+    <button id="arrange" aria-label="layout">▤</button>
+    <button id="mix" aria-label="shuffle">🎲</button>
+    <button id="fruit" aria-label="fruits">🥝</button>
+    <button id="same" aria-label="copy">⧉</button>
+  </div>
+  <button id="toggle" aria-label="menu">☰</button>
+</div></div>
+<script>
+// էջի սկզբնական պատկերը՝ կիսված էկրանի համար
+const source='<!doctype html>'+document.documentElement.outerHTML;
+const PANE=window.PANE||0,KEY=PANE?'orb7-pane'+PANE:'orb7';
+const system=(navigator.language||'en').slice(0,2);
+const defaults={lang:['hy','ru','es','fr','de','it','zh','ar','pt','tr','uk','ja','ko','hi'].includes(system)?system:'en',tone:0,power:1,fx:null,showdrops:true,fest:true,glow:100,sparkc:0,bsize:100,bspeed:100,bdir:0,path:0,title:'',style:0,liquid:4,wall:0,shape:0,gravity:false,palette:0,bcolor:0,balls:5,bubbles:true,text:true,float:18,size:105,thick:7,wobble:100,bend:100,prism:8,vibe:true,sound:true,volume:60};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)defaults.float=0;
+if(PANE>1){defaults.style=[3,1,2,0,3,20,21][PANE-2];defaults.text=false}
+if(PANE)defaults.balls=3;
+let S={...defaults};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+
+const cv=document.getElementById('c');
+const gl=cv.getContext('webgl',{antialias:false});
+if(!gl)document.getElementById('err').textContent='Այս դիտարկիչը չի աջակցում WebGL։';
+
+const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const fs=`
+precision highp float;
+uniform sampler2D bg;
+uniform vec2 res,head;
+uniform vec3 blob[13];
+uniform float melt,sink;
+uniform vec2 m2,m3;
+uniform vec4 spark[24];
+uniform vec4 sc;
+uniform vec4 sh;
+uniform vec3 ca,cb;
+uniform float pat;
+uniform vec2 dir;
+uniform vec4 ball[10];
+uniform vec3 bhue[10],pal[4];
+uniform float tint;
+uniform float D,R,bend,prism,time,ripple,style,shape;
+
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+// ձևերի հեռավորության բանաձևերը
+float figure(vec2 q){
+  float a=atan(q.y,q.x+.0001);
+  if(shape>37.5){
+    vec2 v=vec2(abs(q.x),q.y)/R;
+    float d;
+    if(shape<38.5){ // ժելե արջուկ՝ ամբողջ մարմնով
+      d=length(v-vec2(0.,-.5))-.46;
+      d=smin(d,length(v-vec2(.34,-.9))-.2,.06);
+      d=smin(d,length((v-vec2(0.,.27))*vec2(1.08,.95))-.55,.12);
+      d=smin(d,length(v-vec2(.6,.05))-.23,.09);
+      d=smin(d,length(v-vec2(.4,.82))-.29,.09);
+    }else{ // արջուկի գլուխ
+      d=smin(length(v-vec2(0.,.08))-.92,length(v-vec2(.7,-.66))-.38,.08);
+    }
+    return d*R;
+  }
+  if(shape>17.5){ // sh = (գագաթների թիվ, խորություն, աստիճան, տեսակ)
+    float t=atan(q.x,-q.y+.0001),f;
+    if(sh.w<.5) f=1.+sh.y*cos(sh.x*t);
+    else if(sh.w<1.5) f=1.-sh.y+2.*sh.y*pow(abs(cos(sh.x*t*.5)),sh.z);
+    else if(sh.w<2.5){float an=3.14159/sh.x;f=.98*cos(an)/cos(mod(t+an,2.*an)-an)+.04;}
+    else if(sh.w<3.5) f=pow(pow(abs(cos(t))+.0001,sh.z)+pow(abs(sin(t))+.0001,sh.z),-1./sh.z);
+    else f=1.+sh.y*sin(sh.x*t)+sh.y*.6*cos((sh.x+1.)*t+1.);
+    return length(q)-R*f;
+  }
+  if(shape<3.5){ // սիրտ
+    vec2 h=vec2(abs(q.x),-q.y)/(R*1.85)+vec2(0.,.56);
+    float d=h.y+h.x>1.?length(h-vec2(.25,.75))-.35355:
+      sqrt(min(dot(h-vec2(0.,1.),h-vec2(0.,1.)),dot(h-.5*max(h.x+h.y,0.),h-.5*max(h.x+h.y,0.))))*sign(h.x-h.y);
+    return d*R*1.85;
+  }
+  if(shape<4.5){ // աստղ
+    vec2 k1=vec2(.809,-.588),k2=vec2(-k1.x,k1.y),v=vec2(abs(q.x),-q.y);
+    v-=2.*max(dot(k1,v),0.)*k1;v-=2.*max(dot(k2,v),0.)*k2;
+    v.x=abs(v.x);v.y-=R*1.2;
+    vec2 ba=.55*vec2(-k1.y,k1.x)-vec2(0.,1.);
+    float h=clamp(dot(v,ba)/dot(ba,ba),0.,R*1.2);
+    return length(v-ba*h)*sign(v.y*ba.x-v.x*ba.y)-R*.1;
+  }
+  if(shape<5.5){vec2 v=abs(q)-vec2(R*.52);return length(max(v,0.))+min(max(v.x,v.y),0.)-R*.38;}
+  if(shape<6.5){vec2 v=abs(q);v-=2.*min(dot(vec2(-.866,.5),v),0.)*vec2(-.866,.5);
+    v-=vec2(clamp(v.x,-.577*R*.86,.577*R*.86),R*.86);return length(v)*sign(v.y)-R*.12;}
+  if(shape<7.5){ // եռանկյուն
+    float k=sqrt(3.),r=R*.98;vec2 v=vec2(abs(q.x)-r,-q.y+r/k-R*.12);
+    if(v.x+k*v.y>0.) v=vec2(v.x-k*v.y,-k*v.x-v.y)/2.;
+    v.x-=clamp(v.x,-2.*r,0.);return -length(v)*sign(v.y)-R*.2;}
+  if(shape<8.5) return length(q)-R*(1.+.15*cos(6.*a));
+  if(shape<9.5) return (abs(q.x)*1.25+abs(q.y))/1.6-R*.76-R*.08;
+  if(shape<10.5) return length(q-vec2(clamp(q.x,-R*.55,R*.55),0.))-R*.74;
+  if(shape<11.5) return length(q)-R*(.82+.34*pow(abs(cos(1.5*a+.7854*3.)),.6));
+  if(shape<12.5) return max(length(q)-R*1.08,R*.9-length(q-vec2(R*.62,-R*.34)));
+  if(shape<13.5){vec2 v=abs(q),u=v-vec2(R*.88,R*.22),w=v-vec2(R*.22,R*.88);
+    return min(length(max(u,0.))+min(max(u.x,u.y),0.),length(max(w,0.))+min(max(w.x,w.y),0.))-R*.16;}
+  if(shape<15.5){float n=shape<14.5?5.:8.,an=3.14159/n,t=mod(atan(q.x,-q.y)+an,2.*an)-an;
+    return length(q)*cos(t)-R*(shape<14.5?.88:.98);}
+  if(shape<16.5){
+    float d=smin(length(q-vec2(-R*.62,R*.18))-R*.54,length(q-vec2(R*.62,R*.18))-R*.54,R*.2);
+    d=smin(d,length(q-vec2(-R*.14,-R*.22))-R*.7,R*.2);
+    return smin(d,length(q-vec2(R*.34,R*.2))-R*.6,R*.2);}
+  return smin(length(q-vec2(R*.74,0.))-R*.66,length(q+vec2(R*.74,0.))-R*.66,R*.14);
+}
+float sdf(vec2 p){
+  vec2 q=p-head;
+  float a=atan(q.y,q.x+.0001);
+  float w=m2.x*cos(2.*a)+m2.y*sin(2.*a)+m3.x*cos(3.*a)+m3.y*sin(3.*a)
+    +R*.012*sin(2.*a+time*1.3)+R*.008*sin(3.*a-time*1.7);
+  vec2 o=shape>1.5?q*vec2(.8,1.18):q;
+  float d=(shape>2.5&&melt<.05?figure(q):length(o)-blob[0].z)-w*(1.-melt)*(shape>37.5?.3:1.);
+  if(melt>.01){
+    // տափակած ջրափոս
+    vec2 ab=blob[0].z*vec2(1.+.75*melt+1.2*sink,max(.04,1.-.8*melt-.18*sink));
+    float k0=length(q/ab),k1=max(length(q/(ab*ab)),.00001);
+    d=k0*(k0-1.)/k1-sin(q.x*.07+time*2.)*sin(q.x*.031-time)*3.*melt;
+  }
+  if(shape>.5&&shape<1.5&&melt<.05) {d=smin(d,length(q+vec2(0.,R*.8))-R*.46,R*.7);d=smin(d,length(q+vec2(0.,R*1.34))-R*.07,R*.6);}
+  for(int i=1;i<13;i++) if(blob[i].z>0.) d=smin(d,length(p-blob[i].xy)-blob[i].z,R*mix(i<5?.55:.34,.28,melt));
+  if(melt>.01){
+    // հատակի ջրաշերտը, որին ձուլվում են կաթիլները
+    float level=R*.17*melt+(sin(p.x*.045+time*1.7)+sin(p.x*.019-time*1.1))*2.2*melt-R*.3*(1.-melt);
+    d=smin(d,res.y-level-p.y,R*.42*melt+1.);
+  }
+  return d;
+}
+// ֆոնը՝ փուչիկների հետ միասին, որ գունդը նրանց էլ բեկի
+vec3 back(vec2 p){
+  vec3 c=texture2D(bg,p/res).rgb;
+  for(int i=0;i<10;i++){
+    vec4 b=ball[i];
+    if(b.z<=0.)continue;
+    vec2 v=(p-b.xy)/b.z;
+    float rr=dot(v,v);
+    if(rr>1.)continue;
+    float clear=b.w,rim=rr*rr*rr;
+    vec3 g=texture2D(bg,(p-(p-b.xy)*.3*(1.-rr))/res).rgb;
+    g=mix(g,g*bhue[i]+bhue[i]*.12,(1.-clear)*(.45+.4*rr));
+    g*=1.-rim*mix(.12,.34,clear);
+    g=mix(g,vec3(1.),.9*(1.-smoothstep(.1,.3,length(v-vec2(-.4,-.45)))));
+    g+=.35*smoothstep(.55,.9,rr)*max(0.,dot(v,vec2(.6,.8)));
+    c=mix(c,g,1.-smoothstep(.93,1.,rr));
+  }
+  return c;
+}
+
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,res.y*D-gl_FragCoord.y)/D;
+  float d=sdf(p);
+
+  // ստվեր և լույսի կիզակետ՝ կաթիլի տակ
+  float s=sdf(p-vec2(R*.08,R*.24));
+  vec3 col=back(p);
+  col*=1.-.13*(1.-smoothstep(-R*.35,R*.45,s))*vec3(1.,.95,.84);
+  float c=length((p-head-vec2(R*.22,R*.98))*vec2(1.,2.4));
+  col=mix(col,vec3(1.),.9*exp(-c*c/(R*R*.16)));
+
+  // շողք՝ ծիածանի հետևում
+  {
+    for(int i=0;i<24;i++){
+      vec4 k=spark[i];
+      if(k.w<=0.)continue;
+      vec2 v=p-k.xy;
+      int c=i/6;
+      vec3 tint=mix(c==0?vec3(1.,.7,.25):c==1?vec3(.95,.3,.52):c==2?vec3(.7,.42,1.):vec3(.25,.65,1.),sc.rgb,sc.a);
+      col=mix(col,tint,min(1.,sqrt(k.w)*.55)*exp(-dot(v,v)/(k.z*k.z)));
+      // փոքրիկ փայլատակում
+      float star=exp(-abs(v.x)*.9-abs(v.y)*.12)+exp(-abs(v.y)*.9-abs(v.x)*.12);
+      col=mix(col,tint,min(1.,star*k.w*.8)*step(k.z,R*.12));
+    }
+  }
+
+  if(d<1.5){
+    vec2 e=vec2(1.5,0.);
+    vec2 n=normalize(vec2(sdf(p+e.xy)-sdf(p-e.xy),sdf(p+e.yx)-sdf(p-e.yx))+1e-5);
+    float depth=clamp(-d/(R*mix(.62,.2,melt)),0.,1.);
+    float edge=1.-depth;
+    float dome=sqrt(1.-edge*edge);
+
+    // ոսպնյակ. կենտրոնը խոշորացնում է, եզրերը՝ ծռում
+    vec2 q=p-(p-head)*.13*dome*bend;
+    vec2 off=-n*pow(edge,3.)*R*.34*bend;
+    float ring=length(p-head)-ripple*R*1.6;
+    q+=n*sin(ring*.16)*exp(-ring*ring/(R*R*.04))*8.*max(0.,1.-ripple);
+    float k=prism*.22;
+    vec3 g=vec3(back(q+off*(1.-k)).r,back(q+off).g,back(q+off*(1.+k)).b);
+
+    g*=1.-.1*pow(edge,3.);
+    vec3 rain=.5+.5*cos(6.283*(atan(n.y,n.x)/6.283+vec3(0.,.33,.67))+time*.3);
+    g=mix(g,rain,prism*.45*pow(edge,4.));
+
+    vec2 w=(p-head)/R/vec2(1.+.75*melt,1.-.8*melt);
+    vec2 L=normalize(vec2(-.6,-.8));
+    float lit=dot(n,L);
+    float ang=atan(n.y,n.x);
+
+    if(style>3.5){
+      vec3 N=vec3(n*edge,dome),c;
+      if(style<4.5){
+        // մարգարիտ
+        float h=w.x*1.6-w.y+time*.15;
+        c=vec3(.93,.91,.89)+.09*cos(6.283*(h*.5+vec3(0.,.33,.67)));
+        c*=.78+.3*max(0.,dot(N,normalize(vec3(-.5,-.6,.65))));
+      }else if(style<5.5){
+        // հեղուկ մետաղ
+        float h=N.y*2.4+sin(N.x*3.+time*.8)*.55+sin(w.y*4.-time)*.12;
+        c=vec3(.52+.46*sin(h*2.6))*vec3(.92,.95,1.);
+        c+=pow(edge,5.)*.5;
+      }else if(style<6.5){
+        // գալակտիկա
+        float rad=length(w),a2=atan(w.y,w.x)-time*.15+rad*4.;
+        float arm=pow(.5+.5*cos(a2*2.),3.)*exp(-rad*1.8);
+        c=vec3(.02,.02,.09)+arm*mix(vec3(.6,.3,1.),vec3(.2,.7,1.),rad)+vec3(1.,.85,.7)*exp(-rad*rad*14.);
+        vec2 cell=floor(w*26.);
+        float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+        c+=step(.955,h)*(1.-smoothstep(.1,.45,length(fract(w*26.)-.5)))*(.6+.4*sin(time*3.+h*90.));
+      }else if(style<7.5){
+        // լավա
+        float f=sin(w.x*4.+time*.7+sin(w.y*3.-time*.5)*2.)+sin(w.y*5.-time*.9+sin(w.x*4.+time*.4)*1.6);
+        c=mix(vec3(.13,.02,.02),vec3(.85,.16,.02),smoothstep(-.6,.6,f));
+        c=mix(c,vec3(1.,.82,.25),smoothstep(.65,1.7,f));
+      }else if(style<8.5){
+        // հյուսիսափայլ
+        c=vec3(.01,.04,.09);
+        for(int i=0;i<3;i++){
+          float fi=float(i),y0=.18*fi-.1+.18*sin(w.x*(2.+fi)+time*(.5+.2*fi)+fi*2.);
+          float t2=w.y-y0;
+          float cur=exp(-t2*t2*(t2<0.?9.:160.))*(.65+.35*sin(w.x*22.+fi*7.+sin(time+w.x*5.)*3.));
+          c+=cur*(i==0?vec3(.15,1.,.55):i==1?vec3(.1,.7,.9):vec3(.6,.3,1.));
+        }
+      }else if(style<9.5){
+        // օճառի պղպջակ
+        vec3 film=.5+.5*cos(6.283*(edge*.9+w.y*.45+.22*sin(w.x*3.+time*.6)+time*.05+vec3(0.,.33,.67)));
+        c=mix(g,film,.12+.5*pow(edge,2.));
+      }else if(style<10.5){
+        // օվկիանոս
+        float surf=.06*sin(w.x*5.+time*1.6)+.04*sin(w.x*9.-time*2.3)-.12;
+        float under=smoothstep(surf-.02,surf+.02,w.y);
+        float cau=pow(abs(sin(w.x*9.+sin(w.y*7.+time)*2.)*sin(w.y*8.-time+sin(w.x*6.)*2.)),5.);
+        vec3 sea=mix(vec3(.2,.78,.86),vec3(.02,.2,.45),clamp(w.y,0.,1.))+cau*.3;
+        c=mix(g,sea,under*.92);
+        c+=.5*exp(-pow((w.y-surf)/.018,2.));
+      }else if(style<11.5){
+        // ոսկի
+        float h=N.y*2.2+sin(N.x*2.6+time*.7)*.6+sin(w.x*3.+w.y*4.-time)*.15;
+        float m=.5+.5*sin(h*2.5);
+        c=mix(vec3(.36,.2,.04),vec3(1.,.78,.3),m)+vec3(1.,.95,.75)*pow(m,8.)*.6;
+      }else if(style<12.5){
+        // պլազմա
+        float rad=length(w),a2=atan(w.y,w.x);
+        float z=sin(a2*5.+sin(rad*9.-time*3.)*2.+time)+sin(a2*3.-rad*7.+time*2.);
+        c=vec3(.07,.01,.16)+pow(max(0.,1.-abs(z)),6.)*mix(vec3(.9,.4,1.),vec3(.3,.8,1.),rad)*rad*1.6;
+        c+=vec3(1.,.8,1.)*exp(-rad*rad*22.);
+      }else if(style<13.5){
+        // արև
+        float f=sin(w.x*11.+sin(w.y*9.+time)*2.+time)*sin(w.y*12.-time*1.3+sin(w.x*8.)*2.);
+        c=mix(vec3(1.,.42,.02),vec3(1.,.86,.25),.5+.5*f);
+        c+=vec3(1.,.95,.7)*exp(-dot(w,w)*2.5)*.5+vec3(.5,.1,0.)*pow(edge,3.);
+      }else if(style<14.5){
+        // լուսին
+        float tone=.74+.05*sin(w.x*13.+sin(w.y*11.))*sin(w.y*15.);
+        for(int i=0;i<7;i++){
+          float fi=float(i);
+          vec2 q=w-.68*vec2(cos(fi*2.4),sin(fi*2.4))*sqrt((fi+.5)/7.);
+          float rr=length(q)/(.07+.09*fract(fi*.618));
+          tone-=.17*(1.-smoothstep(.75,1.,rr));
+          tone+=.12*exp(-pow((rr-1.05)*6.,2.));
+        }
+        c=vec3(tone,tone,tone*1.03)*(.35+.75*max(0.,dot(N,normalize(vec3(-.55,-.5,.6)))));
+      }else if(style<15.5){
+        // սառույց
+        float cr=abs(sin(w.x*7.+sin(w.y*5.)*2.))*abs(sin(w.y*8.-w.x*4.+sin(w.x*9.)));
+        c=mix(g,vec3(.72,.89,1.),.45+.3*edge)+pow(1.-cr,9.)*.45;
+        c+=step(.985,fract(sin(dot(floor(w*30.),vec2(41.3,289.1)))*4375.5))*(.5+.5*sin(time*4.+w.x*20.));
+      }else if(style<16.5){
+        // նեոն
+        c=vec3(.02,.02,.05);
+        for(int i=0;i<3;i++){
+          float fi=float(i),rr=.25+.24*fi+.04*sin(atan(w.y,w.x)*(3.+fi)+time*(1.5+fi*.4));
+          float dl=abs(length(w)-rr);
+          vec3 hu=i==0?vec3(1.,.2,.7):i==1?vec3(.2,1.,.9):vec3(.5,.4,1.);
+          c+=hu*(exp(-pow(dl/.018,2.))+.35*exp(-pow(dl/.08,2.)));
+        }
+      }else if(style<17.5){
+        // թանաք ջրի մեջ
+        vec2 q=w;
+        for(int i=0;i<3;i++) q+=.32*vec2(sin(q.y*3.+time*.5),cos(q.x*3.-time*.4));
+        float ink=smoothstep(-.5,.9,sin(q.x*3.)+sin(q.y*2.5));
+        c=mix(g,mix(vec3(.06,.1,.45),vec3(.45,.05,.4),.5+.5*sin(q.x*2.+time*.3)),ink*.9);
+      }else if(style<18.5){
+        // օպալ
+        vec2 q=w*3.+vec2(sin(w.y*4.+time*.3),cos(w.x*4.));
+        float cell=sin(q.x*2.)*sin(q.y*2.)+sin(q.x+q.y*1.7);
+        c=vec3(.86,.93,.95)+.28*cos(6.283*(cell*.6+dot(w,vec2(.7,.4))+time*.05+vec3(0.,.33,.67)))*smoothstep(0.,.8,abs(cell));
+      }else if(style<19.5){
+        // դիսկո գունդ
+        vec2 v=clamp(w,-.999,.999);
+        float z=sqrt(max(.02,1.-dot(v,v)));
+        vec2 m=vec2(atan(v.x,z)*7.+time*1.4,asin(v.y)*9.);
+        vec2 id=floor(m),f=fract(m);
+        float h=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5);
+        c=vec3(.3+.55*h)+.4*cos(6.283*(h+vec3(0.,.33,.67)))*step(.72,h);
+        c+=pow(.5+.5*sin(time*3.+h*40.),18.)*.8;
+        c*=.45+.55*step(.08,f.x)*step(.08,f.y);
+      }else if(style<21.5){
+        // զմրուխտ և ռուբին. հղկված նիստեր
+        float aa=atan(w.y,w.x)+time*.12,rr=length(w);
+        float sec=floor(aa*8./6.283),ring=step(.55,rr);
+        float h=fract(sin((sec+ring*17.)*91.7)*437.5);
+        vec3 base=style<20.5?vec3(.02,.55,.33):vec3(.72,.02,.16);
+        c=base*(.45+.9*h+.25*sin(time*1.4+h*20.));
+        c+=pow(max(0.,sin(aa*8.+rr*9.-time*2.)),24.)*.55+.25*exp(-pow((rr-.55)*40.,2.));
+        c=mix(g,c,.86);
+      }else if(style<22.5){
+        // Երկիր
+        vec2 q=vec2(atan(w.x,dome)+time*.25,w.y);
+        float land=sin(q.x*3.+sin(q.y*5.)*1.5)+sin(q.y*6.+q.x*2.)*.7+sin(q.x*7.-q.y*9.)*.35;
+        c=mix(vec3(.04,.25,.62),vec3(.16,.55,.24),smoothstep(.35,.55,land));
+        c=mix(c,vec3(.95),smoothstep(.76,.9,abs(w.y)));
+        c=mix(c,vec3(1.),.55*smoothstep(.55,1.3,sin(q.x*5.+sin(q.y*11.+time*.2)*2.)+sin(q.y*9.)*.5));
+        c*=.35+.8*max(0.,dot(N,normalize(vec3(-.55,-.5,.6))));
+        c+=vec3(.3,.6,1.)*pow(edge,3.)*.6;
+      }else if(style<23.5){
+        // Յուպիտեր
+        float q=w.y*9.+sin(w.x*4.+time*.5)*.5+sin(w.x*11.-time+w.y*6.)*.2;
+        c=mix(vec3(.62,.38,.24),vec3(.97,.88,.72),.5+.5*sin(q));
+        c=mix(c,vec3(.8,.55,.35),.5+.5*sin(q*2.3+1.));
+        c=mix(c,vec3(.75,.22,.12),1.-smoothstep(.7,1.,length((w-vec2(.3,.3))*vec2(4.5,7.))));
+        c*=.45+.65*max(0.,dot(N,normalize(vec3(-.5,-.4,.75))));
+      }else if(style<24.5){
+        // կարամել
+        float aa=atan(w.y,w.x),rr=length(w);
+        float sw=sin(aa*3.+rr*8.-time*1.2);
+        c=mix(vec3(.55,.25,.06),vec3(.98,.68,.24),smoothstep(-.3,.3,sw));
+        c=mix(c,vec3(1.,.93,.78),smoothstep(.75,.95,sin(aa*3.+rr*8.-time*1.2+1.6)));
+        c*=.75+.35*dome;
+      }else if(style<25.5){
+        // հրավառություն
+        c=vec3(.02,.02,.08);
+        for(int i=0;i<4;i++){
+          float fi=float(i),ph=fract(time*.28+fi*.27);
+          vec2 q=w-.45*vec2(cos(fi*2.3+1.),sin(fi*2.9));
+          float rr=length(q),ray=pow(abs(cos(atan(q.y,q.x)*9.+fi)),12.);
+          vec3 hu=.55+.45*cos(6.283*(fi*.23+vec3(0.,.33,.67)));
+          c+=hu*ray*exp(-pow((rr-ph*.65)/.09,2.))*(1.-ph)*1.8;
+        }
+      }else if(style<26.5){
+        // մեղրախորիսխ
+        vec2 q=w*5.*(1.+.35*edge*edge),h=vec2(1.,1.732);
+        vec2 a1=mod(q,h)-h*.5,a2=mod(q+h*.5,h)-h*.5,v=dot(a1,a1)<dot(a2,a2)?a1:a2;
+        float hx=max(abs(v.x),dot(abs(v),vec2(.5,.866)));
+        vec2 id=q-v;
+        float fill=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5);
+        c=mix(vec3(1.,.76,.16),vec3(.85,.45,.02),fill+.2*sin(time+fill*30.));
+        c+=.35*exp(-dot(v-vec2(-.14,-.16),v-vec2(-.14,-.16))*40.);
+        c=mix(c,vec3(1.,.9,.55),smoothstep(.4,.47,hx));
+      }else if(style<27.5){
+        // ջրահարսի թեփուկներ
+        vec2 q=w*7.;
+        float row=floor(q.y*2.);
+        q.x+=mod(row,2.)*.5;
+        vec2 v=vec2(fract(q.x)-.5,fract(q.y*2.)*.5-.25);
+        float rr=length(v-vec2(0.,-.25))*1.7;
+        c=vec3(.45,.55,.8)+.35*cos(6.283*(row*.06+w.x*.4+time*.08+vec3(0.,.33,.67)));
+        c*=.7+.4*rr;
+        c+=.5*exp(-pow((rr-.82)*11.,2.));
+      }else if(style<47.5){
+        // երկու գույնի նախշեր
+        float aa=atan(w.y,w.x),rr=length(w),m;
+        if(pat<.5) m=smoothstep(-.35,.35,sin(aa*3.+rr*7.-time));
+        else if(pat<1.5) m=smoothstep(-.3,.3,sin(w.y*11.+sin(w.x*5.+time)*1.6));
+        else if(pat<2.5){vec2 q=w*4.+vec2(time*.15,0.);q.x+=mod(floor(q.y),2.)*.5;m=1.-smoothstep(.24,.3,length(fract(q)-.5));}
+        else if(pat<3.5){vec2 q=w;for(int i=0;i<3;i++) q+=.3*vec2(sin(q.y*4.+time*.4),cos(q.x*4.-time*.3));m=smoothstep(-.6,.6,sin(q.x*4.+q.y*3.));}
+        else m=smoothstep(-.3,.3,sin(rr*18.-time*2.));
+        c=mix(ca,cb,m)*(.72+.34*dome);
+      }else if(style<59.5){
+        // էկզոտիկ մրգեր՝ կտրվածքով
+        float aa=atan(w.y,w.x),rr=length(w),hh=fract(sin(dot(floor(w*9.),vec2(12.9,78.2)))*43758.5);
+        float seed=1.-smoothstep(.16,.24,length((fract(w*9.)-.5)*vec2(1.,1.3))+step(hh,.45));
+        if(style<48.5){ // կիվի
+          c=mix(vec3(.93,.96,.72),vec3(.45,.72,.1),smoothstep(.18,.42,rr));
+          c+=.12*pow(abs(sin(aa*22.)),3.)*step(rr,.8);
+          vec2 k=vec2(fract(aa*24./6.283)-.5,(rr-.43)*5.);
+          c=mix(c,vec3(.08,.05,.02),(1.-smoothstep(.25,.4,length(k)))*step(abs(rr-.43),.1));
+          c=mix(c,vec3(.48,.33,.13),smoothstep(.83,.88,rr));
+        }else if(style<49.5){ // վիշապի միրգ
+          c=mix(vec3(.98,.97,.95),vec3(.1),seed*.9);
+          c=mix(c,vec3(.93,.1,.5),smoothstep(.76,.82,rr+.02*sin(aa*9.)));
+        }else if(style<50.5){ // մարակույա
+          c=mix(vec3(1.,.72,.05),vec3(.95,.5,.02),rr);
+          vec2 cell=fract(w*5.+.2*sin(w.yx*7.))-.5;
+          c=mix(c,vec3(1.,.86,.3),1.-smoothstep(.34,.42,length(cell)));
+          c=mix(c,vec3(.12,.08,.03),1.-smoothstep(.13,.18,length(cell*vec2(1.3,1.))));
+          c=mix(c,vec3(.98,.93,.85),smoothstep(.72,.76,rr));
+          c=mix(c,vec3(.36,.08,.3),smoothstep(.85,.89,rr));
+        }else if(style<51.5){ // նուռ
+          vec2 q=w*6.,id=floor(q);id.x=floor(q.x+.5*mod(id.y,2.));
+          vec2 f=vec2(fract(q.x+.5*mod(id.y,2.))-.5,fract(q.y)-.5);
+          c=mix(vec3(.45,.0,.06),vec3(.93,.05,.16),1.-smoothstep(.3,.52,length(f)));
+          c+=.7*(1.-smoothstep(.05,.14,length(f+vec2(.15,.18))));
+          c=mix(c,vec3(.97,.88,.7),1.-smoothstep(.02,.07,abs(sin(aa*2.5))*rr));
+          c=mix(c,vec3(.75,.12,.1),smoothstep(.82,.87,rr));
+        }else if(style<52.5){ // ձմերուկ
+          c=mix(vec3(1.,.18,.25),vec3(.95,.35,.4),rr);
+          vec2 k=vec2(fract(aa*9./6.283)-.5,(rr-.47)*4.);
+          c=mix(c,vec3(.08,.03,.02),(1.-smoothstep(.2,.3,length(k)))*step(abs(rr-.47),.12));
+          c=mix(c,vec3(.93,.98,.85),smoothstep(.72,.77,rr));
+          c=mix(c,vec3(.1,.5,.13)*(1.+.5*step(.3,sin(aa*16.+sin(rr*30.)))),smoothstep(.83,.86,rr));
+        }else if(style<53.5){ // նարինջ
+          float sec=abs(sin(aa*5.));
+          c=mix(vec3(1.,.55,.02),vec3(1.,.75,.2),.5+.5*sin(aa*60.+rr*25.)*sin(rr*40.));
+          c=mix(c,vec3(1.,.93,.78),max(1.-smoothstep(.02,.07,sec*rr),1.-smoothstep(.07,.11,rr)));
+          c=mix(c,vec3(1.,.93,.8),smoothstep(.77,.81,rr));
+          c=mix(c,vec3(1.,.48,0.),smoothstep(.87,.9,rr));
+        }else if(style<54.5){ // մանգո
+          c=mix(vec3(1.,.82,.1),vec3(.95,.22,.12),smoothstep(-.5,.8,w.x-w.y+.15*sin(w.y*5.)));
+          c=mix(c,vec3(.4,.65,.1),smoothstep(.45,1.1,w.x*.4+w.y));
+          c*=.75+.35*dome;
+          c+=.2*step(.93,hh)*(1.-smoothstep(.05,.2,length(fract(w*9.)-.5)));
+        }else if(style<55.5){ // պապայա
+          c=mix(vec3(1.,.52,.18),vec3(.95,.36,.1),rr);
+          vec2 q=fract(w*8.+.25*sin(w.yx*11.))-.5;
+          float core=1.-smoothstep(.34,.42,length(w*vec2(1.5,1.)));
+          c=mix(c,mix(vec3(.55,.2,.05),vec3(.08),1.-smoothstep(.3,.4,length(q))),core);
+          c=mix(c,vec3(.95,.8,.2),smoothstep(.8,.84,rr));
+          c=mix(c,vec3(.35,.55,.12),smoothstep(.9,.93,rr));
+        }else if(style<56.5){ // լիչի
+          vec2 q=w*7.;q.x+=mod(floor(q.y),2.)*.5;
+          vec2 f=fract(q)-.5;
+          c=mix(vec3(.62,.05,.12),vec3(.93,.28,.32),1.-smoothstep(.1,.55,length(f)));
+          float open=1.-smoothstep(.56,.59,length(w-vec2(.1,.12)));
+          c=mix(c,vec3(.97,.94,.9)-.1*length(w-vec2(.1,.12)),open);
+        }else if(style<57.5){ // աստղամիրգ
+          float st=rr/(.55+.35*pow(abs(cos(aa*2.5+1.57)),.8));
+          c=mix(vec3(.95,.98,.6),vec3(1.,.83,.1),smoothstep(.1,.8,st));
+          c=mix(c,vec3(.55,.42,.05),(1.-smoothstep(.05,.09,length(vec2(fract(aa*5./6.283)-.5,(rr-.3)*7.))*.35))*step(abs(rr-.3),.07));
+          c=mix(c,vec3(.65,.75,.1),smoothstep(.9,1.,st));
+          c=mix(c,g,.85*smoothstep(1.,1.06,st));
+        }else if(style<58.5){ // կոկոս
+          c=vec3(.99,.98,.95)-.08*rr;
+          c=mix(c,vec3(.82,.93,.95),1.-smoothstep(.38,.46,rr));
+          c=mix(c,vec3(.45,.27,.12)*(.75+.45*fract(sin(aa*140.)*91.7)),smoothstep(.75,.79,rr));
+        }else{ // թուզ
+          c=mix(vec3(.55,.05,.18),vec3(.95,.42,.38),smoothstep(.1,.6,rr));
+          c+=.25*pow(.5+.5*sin(aa*28.+sin(rr*12.)*2.),3.)*step(rr,.65);
+          c=mix(c,vec3(.98,.85,.4),seed*step(rr,.6));
+          c=mix(c,vec3(.96,.9,.82),smoothstep(.66,.74,rr));
+          c=mix(c,vec3(.33,.1,.35),smoothstep(.84,.88,rr));
+        }
+        c*=.82+.22*dome;
+      }else if(style<62.5){
+        // սլայմ
+        vec3 base=style<60.5?vec3(.42,.92,.08):style<61.5?vec3(1.,.32,.68):vec3(.1,.66,1.);
+        c=base*(.62+.45*dome)+.12*sin(w.x*4.+sin(w.y*3.+time))*sin(w.y*5.-time*.7);
+        vec2 q=fract(w*2.1+.45*sin(w.yx*3.7+vec2(1.,4.))+vec2(sin(time*.3),-time*.08))-.5;
+        float bub=length(q);
+        c+=.35*exp(-pow((bub-.14)*30.,2.))+.5*(1.-smoothstep(.01,.05,length(q+vec2(.05))));
+        c=mix(c,g,.14);
+        c+=.75*exp(-dot(n*edge-vec2(-.42,-.5),n*edge-vec2(-.42,-.5))*22.);
+      }else if(style<64.5){
+        // ավազ
+        vec2 q=p-head;
+        float grain=fract(sin(dot(floor(q/2.2),vec2(12.9898,78.233)))*43758.5453);
+        if(style<63.5) c=mix(vec3(.72,.5,.22),vec3(.98,.83,.52),grain);
+        else{
+          float band=floor(mod((w.y+.13*sin(w.x*5.)+1.5)*4.,5.));
+          vec3 hu=band<1.?vec3(.95,.3,.4):band<2.?vec3(1.,.65,.15):band<3.?vec3(1.,.9,.3):band<4.?vec3(.2,.7,.65):vec3(.4,.35,.8);
+          c=hu*(.75+.45*grain);
+        }
+        c+=step(.985,grain)*.5;
+        c*=.65+.45*dome+.12*sin(w.x*9.+w.y*14.+sin(w.x*4.)*3.);
+      }else if(style<66.5){
+        // օձ՝ թեփուկներով
+        vec2 q=p/(R*.34);q.x+=mod(floor(q.y*2.),2.)*.5;
+        vec2 v=vec2(fract(q.x)-.5,fract(q.y*2.)*.5-.25);
+        float sc2=length(v-vec2(0.,-.22))*1.8;
+        if(style<65.5) c=mix(vec3(.05,.36,.14),vec3(.55,.8,.15),smoothstep(.2,.9,sc2));
+        else{
+          float band=fract((p.x+p.y)/(R*2.6));
+          vec3 hu=band<.4?vec3(.88,.1,.1):band<.5?vec3(1.,.85,.2):band<.75?vec3(.08):band<.85?vec3(1.,.85,.2):vec3(.88,.1,.1);
+          c=hu*(.7+.45*sc2);
+        }
+        c*=.6+.55*dome;
+      }else if(style<71.5||style>74.5){
+        // ժելե. կիսաթափանցիկ, ներսում մանր պղպջակներով
+        vec3 base=style>74.5?vec3(.95,.12,.18):style<67.5?vec3(.95,.07,.2):style<68.5?vec3(1.,.5,.02):style<69.5?vec3(.45,.85,.05):style<70.5?vec3(.22,.28,.95):vec3(.6,.1,.78);
+        c=mix(g*base+base*.28,base,.25+.5*edge);
+        c+=base*.35*exp(-dot(w-vec2(.18,.42),w-vec2(.18,.42))*5.)+.12*exp(-dot(w,w)*3.);
+        for(int i=0;i<6;i++){
+          float fi=float(i);
+          vec2 q=w-.6*vec2(cos(fi*2.4),sin(fi*2.4))*sqrt((fi+.6)/6.)-.03*vec2(sin(time*2.+fi),cos(time*1.7+fi));
+          float br2=length(q)/(.035+.045*fract(fi*.618));
+          c+=.35*exp(-pow((br2-1.)*3.,2.));
+        }
+        c=mix(c,vec3(1.),.8*exp(-dot(n*edge-vec2(-.4,-.52),n*edge-vec2(-.4,-.52))*30.));
+      }else{
+        // թավշյա արջուկի դեմք
+        float fur=fract(sin(dot(floor((p-head)/1.6),vec2(12.9898,78.233)))*43758.5453);
+        bool panda=style>72.5&&style<73.5,polar=style>73.5;
+        vec3 coat=panda?vec3(.97):polar?vec3(.91,.95,.99):vec3(.66,.42,.22);
+        vec2 v=vec2(abs(w.x),w.y);
+        float ear=length(v-vec2(.7,-.66));
+        c=coat;
+        if(panda) c=mix(c,vec3(.09),(1.-smoothstep(.36,.4,ear))*smoothstep(.9,.94,length(v-vec2(0.,.08))));
+        else c=mix(c,polar?vec3(.98,.75,.8):vec3(.93,.7,.5),1.-smoothstep(.17,.2,ear));
+        if(panda) c=mix(c,vec3(.09),1.-smoothstep(.9,1.,length((v-vec2(.34,-.06))*vec2(4.4,3.4)+vec2(0.,(v.x-.34)*-.9))));
+        c=mix(c,panda?vec3(1.):polar?vec3(1.):vec3(.95,.82,.62),1.-smoothstep(.92,1.,length((w-vec2(0.,.38))*vec2(2.3,2.9))));
+        float eye=length(v-vec2(.32,-.08));
+        if(panda) c=mix(c,vec3(1.),1.-smoothstep(.11,.13,eye));
+        c=mix(c,vec3(.07,.04,.03),1.-smoothstep(.085,.1,eye));
+        c=mix(c,vec3(1.),1.-smoothstep(.022,.035,length(w-vec2(sign(w.x)*.32-.03,-.11))));
+        c=mix(c,vec3(.1,.05,.04),1.-smoothstep(.9,1.05,length((w-vec2(0.,.25))*vec2(6.5,9.))));
+        float mouth=min(abs(length(v-vec2(.1,.42))-.1)+step(v.y,.42),max(v.x-.014,abs(w.y-.37)-.07));
+        c=mix(c,vec3(.15,.07,.05),1.-smoothstep(.012,.024,mouth));
+        c=mix(c,vec3(1.,.55,.6),.45*(1.-smoothstep(.05,.17,length(v-vec2(.58,.24)))));
+        c*=(.9+.16*fur)*(.74+.3*dome);
+      }
+      float shine=smoothstep(.28,.36,edge)*(1.-smoothstep(.55,.7,edge))*(1.-smoothstep(.26,.45,abs(ang+2.6)));
+      g=mix(c,vec3(1.),.6*shine);
+      g+=.25*smoothstep(.9,.99,edge)*max(0.,-lit);
+      if(style>64.5&&style<66.5){
+        for(int i=0;i<2;i++){
+          vec2 e2=head+dir*R*.3+vec2(-dir.y,dir.x)*R*(i==0?.42:-.42);
+          g=mix(g,vec3(1.,.95,.6),1.-smoothstep(R*.2,R*.24,length(p-e2)));
+          g=mix(g,vec3(.04),1.-smoothstep(R*.1,R*.13,length((p-e2-dir*R*.05)*vec2(1.,1.))));
+          g=mix(g,vec3(1.),1.-smoothstep(R*.03,R*.05,length(p-e2-vec2(-R*.05))));
+        }
+      }
+    }else if(style>2.5){
+      // արևածագի գույներ և իրար շուրջ պտտվող լուսե օղակներ
+      vec2 sw=w+.14*vec2(sin(w.y*3.+time*.8),cos(w.x*3.-time*.6));
+      vec3 sum=vec3(0.);float tot=0.;
+      for(int i=0;i<4;i++){
+        vec2 c=i==0?vec2(-.65,-.6):i==1?vec2(.7,-.55):i==2?vec2(.65,.6):vec2(-.2,.8);
+        vec3 hu=i==0?pal[0]:i==1?pal[1]:i==2?pal[2]:pal[3];
+        float k=exp(-dot(sw-c,sw-c)*2.4);
+        sum+=hu*k;tot+=k;
+      }
+      g=mix(g,sum/max(tot,.001),.93*(1.-.3*pow(edge,5.)));
+      float light=.34*exp(-dot(w,w)*9.);
+      for(int i=0;i<3;i++){
+        float f=float(i),a=f*1.047+time*.22;
+        vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*w;
+        float tilt=.36+.17*sin(time*.55+f*2.1);
+        float dist=abs(length(vec2(q.x,q.y/tilt))-.6)*mix(tilt,1.,min(1.,abs(q.x)/.6));
+        float spark=pow(.5+.5*cos(atan(q.y/tilt,q.x)-time*1.5-f*2.),6.);
+        light+=(exp(-pow(dist/.017,2.))+.3*exp(-pow(dist/.075,2.)))*(.6+.7*spark);
+      }
+      g=mix(g,vec3(1.),min(1.,light));
+      float ring=smoothstep(.28,.36,edge)*(1.-smoothstep(.55,.7,edge));
+      g=mix(g,vec3(1.),.6*ring*(1.-smoothstep(.26,.45,abs(ang+2.6))));
+      g+=.35*smoothstep(.88,.98,edge);
+    }else if(style>1.5){
+      // լույսի ալիք մուգ ապակու ներսում
+      g*=mix(.95,.03,smoothstep(.3,-.4,w.y));
+      float y0=.05*sin(w.x*3.5+time*1.4)+.025*sin(w.x*6.-time*2.1);
+      float th=(.025+.085*pow(max(0.,1.-w.x*w.x),2.))*(1.+1.2*max(0.,1.-ripple));
+      float fade=max(0.,1.-w.x*w.x*.95);
+      vec3 band=vec3(exp(-pow((w.y-y0-.035)/th,2.)),exp(-pow((w.y-y0)/th,2.)),exp(-pow((w.y-y0+.04)/th,2.)));
+      g+=band*fade*vec3(1.,.98,.95);
+      g+=exp(-pow((w.y-y0)/(th*3.5),2.))*fade*.16;
+      g+=vec3(1.,.86,.62)*.3*pow(edge,4.)*max(0.,n.y);
+      g+=.55*smoothstep(.93,.985,edge)*pow(abs(lit),2.);
+    }else{
+      float strong=style>.5?1.:.55;
+      // մուգ եզրագիծ, ինչպես իրական ապակու մոտ
+      float band=smoothstep(.72,.9,edge)*(1.-smoothstep(.95,1.,edge));
+      float uneven=.55+.3*sin(ang*3.+1.)+.15*sin(ang*7.);
+      g*=1.-strong*band*clamp(uneven+.35*max(0.,-n.y),0.,1.)*.85;
+      g*=1.-.45*smoothstep(.955,1.,edge);
+      // պատուհանների արտացոլանքներ
+      float ring=smoothstep(.3,.36,edge)*(1.-smoothstep(.55,.68,edge));
+      float left=1.-smoothstep(.26,.4,abs(ang+2.6));
+      float right=1.-smoothstep(.3,.46,abs(ang+.55));
+      g=mix(g,vec3(1.),ring*max(left,right*.9));
+      // ներքևի հատակի արտացոլանք
+      float e2=length((w-vec2(0.,.7))/vec2(.34,.085));
+      g*=1.-strong*.4*(1.-smoothstep(.0,.25,abs(e2-.9)))*step(.7,w.y);
+      g=mix(g,vec3(1.),.8*(1.-smoothstep(.4,.95,length((w-vec2(0.,.69))/vec2(.27,.055)))));
+      g+=.6*smoothstep(.74,.82,edge)*(1.-smoothstep(.82,.9,edge))*pow(max(-lit,0.),2.);
+    }
+
+    // ընտրած գամման՝ մյուս գնդերի վրա
+    if((style<2.5||style>3.5)&&tint>.5){
+      vec2 t=.5+.5*vec2(sin(w.x*2.+time*.5),cos(w.y*2.-time*.4));
+      vec3 hue=mix(mix(pal[0],pal[1],t.x),mix(pal[3],pal[2],t.x),t.y);
+      g=mix(g,g*hue+hue*.14,.45+.35*edge);
+    }
+    // ջրաշերտը թեթևակի երանգ ունի, որ երևա նաև սպիտակ ֆոնի վրա
+    float wet=melt*smoothstep(res.y-R*.3,res.y,p.y);
+    g=g*mix(vec3(1.),vec3(.82,.9,.97),wet)+.22*wet*exp(-pow((d+6.)/3.,2.));
+    col=mix(col,g,1.-smoothstep(-1.,1.,d));
+  }
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const prog=gl.createProgram();
+[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([type,src])=>{
+  const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(sh));
+  gl.attachShader(prog,sh);
+});
+gl.linkProgram(prog);gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(prog,'a');
+gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(prog,n);
+const u={};['res','head','blob','m2','m3','D','R','bend','prism','time','ripple','style','shape','spark','sc','sh','ca','cb','pat','dir','ball','bhue','pal','tint','melt','sink'].forEach(n=>u[n]=U(n));
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
+[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));
+
+let W,H,D;
+const home={x:0,y:0};
+const blobs=Array.from({length:5},()=>({x:0,y:0,vx:0,vy:0}));
+const m2={x:0,y:0,vx:0,vy:0},m3={x:0,y:0,vx:0,vy:0};
+let drag=null,ripple=1;
+
+// սպիտակ ֆոն՝ նուրբ կետերով և վերնագրով, որ թափանցիկությունը երևա
+let photo=null;
+// ── լրացուցիչ 20-ական տարբերակներ ──
+const hsl=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
+const SWATCH=Array.from({length:20},(_,i)=>hsl(i*18,i%2?.62:.85,i%2?.45:.6));
+const DUOS=Array.from({length:20},(_,i)=>{const h=(i*67)%360;return [hsl(h,.8,i%4===3?.2:.45),hsl((h+[40,150,200,310][i%4])%360,.85,.68)]});
+const SHAPES=[[3,.2,1,0],[4,.22,1,0],[5,.16,1,0],[7,.13,1,0],[10,.1,1,0],
+  [4,.34,3,1],[6,.22,2,1],[8,.2,2,1],[10,.15,2,1],[12,.12,1,1],
+  [7,0,1,2],[9,0,1,2],
+  [4,0,.7,3],[4,0,1.05,3],[4,0,1.5,3],[4,0,5,3],
+  [2,.13,1,4],[3,.11,1,4],[5,.08,1,4],[7,.06,1,4]];
+const radial=([n,amp,p,kind],t)=>{
+  if(kind===0)return 1+amp*Math.cos(n*t);
+  if(kind===1)return 1-amp+2*amp*Math.pow(Math.abs(Math.cos(n*t/2)),p);
+  if(kind===2){const an=Math.PI/n,m=(((t+an)%(2*an))+2*an)%(2*an)-an;return .98*Math.cos(an)/Math.cos(m)+.04}
+  if(kind===3)return Math.pow(Math.pow(Math.abs(Math.cos(t))+1e-4,p)+Math.pow(Math.abs(Math.sin(t))+1e-4,p),-1/p);
+  return 1+amp*Math.sin(n*t)+amp*.6*Math.cos((n+1)*t+1);
+};
+const PATHS=[[1,2,0],[2,1,0],[2,3,0],[3,2,0],[3,4,0],[4,3,0],[1,3,0],[3,1,0],[5,4,0],[4,5,0],
+  [1,1,.6],[1,2,1.57],[2,3,1.57],[3,4,1.57],[1,4,0],[4,1,0],[5,3,.7],[3,5,.7],[5,6,0],[2,5,1]];
+const MOODS=Array.from({length:20},(_,i)=>[1+(i*3)%10,20+(i*47)%181,(i*29)%101]);
+const darkWalls=[4,8,11,15,18,22,24];
+for(let i=0;i<20;i++)if(i%5===2)darkWalls.push(25+i);
+function extraWall(b,i,fill,soft,bead,ribbon){
+  const type=i%5,h=(i*53)%360,c=hsl(h,.8,.62),d=hsl((h+70)%360,.8,.66);
+  if(type===2){fill(hsl(h,.6,.07),hsl((h+50)%360,.6,.13));soft(.2,.3,.4,hsl(h,.8,.4));soft(.85,.7,.45,d);
+    for(let k=0;k<60;k++){b.fillStyle='rgba(255,255,255,'+(.2+(k%5)*.15)+')';b.beginPath();b.arc((k*137.5+i*31)%W,(k*89.7+i*17)%H,(k%3)*.6+.5,0,7);b.fill()}return}
+  fill(hsl(h,.7,.95),hsl((h+40)%360,.75,.86));soft(.85,.2,.45,c);soft(.1,.8,.45,d);
+  if(type===0){for(let k=0;k<7;k++)bead((k*.618+i*.13)%1,(k*.755+i*.07)%1,.05+((k*7+i)%5)*.035,k%2?c:d)}
+  else if(type===1){for(let k=0;k<3;k++)ribbon(.08+k*.3+(i%3)*.03,k%2?d:c,k%2?c:d,.06+((i+k)%4)*.025)}
+  else if(type===3){b.lineWidth=W*.028;const cx=W*((i*.37)%1),cy=H*(.2+(i*.29)%.6);
+    for(let k=1;k<12;k++){b.strokeStyle=(k%2?c:'#ffffff')+'99';b.beginPath();b.arc(cx,cy,k*W*.11,0,7);b.stroke()}}
+  else{b.save();b.translate(W/2,H/2);b.rotate(.3+(i%4)*.4);const L=Math.hypot(W,H),step=W*.17;
+    for(let x=-L;x<L;x+=step){b.fillStyle='rgba(255,255,255,.45)';b.fillRect(x,-L,step*.45,L*2)}b.restore()}
+}
+function wallpaper(b,n){
+  const fill=(...c)=>{
+    const g=b.createLinearGradient(0,0,W*.35,H);
+    c.forEach((x,i)=>g.addColorStop(c.length>1?i/(c.length-1):0,x));
+    if(c.length===1)g.addColorStop(1,c[0]);
+    b.fillStyle=g;b.fillRect(0,0,W,H);
+  };
+  const soft=(x,y,r,c)=>{
+    const g=b.createRadialGradient(x*W,y*H,0,x*W,y*H,r*H);
+    g.addColorStop(0,c+'ee');g.addColorStop(1,c+'00');
+    b.fillStyle=g;b.fillRect(0,0,W,H);
+  };
+  // նկարված ապակե գունդ
+  const bead=(x,y,r,c)=>{
+    const X=x*W,Y=y*H,R=r*W;
+    b.save();b.shadowColor='rgba(40,30,90,.3)';b.shadowBlur=R*.5;b.shadowOffsetY=R*.25;
+    const g=b.createRadialGradient(X,Y+R*.25,R*.1,X,Y,R);
+    g.addColorStop(0,c+'22');g.addColorStop(.75,c+'66');g.addColorStop(1,c+'cc');
+    b.fillStyle=g;b.beginPath();b.arc(X,Y,R,0,7);b.fill();b.restore();
+    b.strokeStyle='rgba(255,255,255,.85)';b.lineWidth=1.4;b.stroke();
+    b.fillStyle='rgba(255,255,255,.9)';b.beginPath();b.ellipse(X-R*.38,Y-R*.45,R*.26,R*.13,-.7,0,7);b.fill();
+    b.strokeStyle='rgba(255,255,255,.7)';b.lineWidth=R*.07;b.lineCap='round';b.beginPath();b.arc(X,Y,R*.76,.4,1.9);b.stroke();
+  };
+  const ribbon=(y,c1,c2,amp)=>{
+    const g=b.createLinearGradient(0,0,W,0);g.addColorStop(0,c1+'99');g.addColorStop(1,c2+'99');
+    b.beginPath();b.moveTo(-10,y*H);
+    b.bezierCurveTo(W*.3,(y-amp)*H,W*.65,(y+amp)*H,W+10,(y-amp*.4)*H);
+    b.lineTo(W+10,(y+.13)*H);
+    b.bezierCurveTo(W*.65,(y+amp+.16)*H,W*.3,(y-amp+.07)*H,-10,(y+.1)*H);
+    b.closePath();b.fillStyle=g;b.fill();b.strokeStyle='rgba(255,255,255,.85)';b.lineWidth=1.5;b.stroke();
+  };
+  if(n>24){extraWall(b,n-25,fill,soft,bead,ribbon);return}
+  if(n===1){fill('#efe6ff','#ffe3f4');soft(.1,.2,.45,'#b79bff');soft(.95,.75,.5,'#ff9fd2');
+    bead(.18,.16,.17,'#9a6bff');bead(.88,.31,.11,'#ff6fb5');bead(.12,.74,.12,'#ff8ad0');bead(.8,.84,.24,'#8f7bff')}
+  else if(n===2){fill('#ffe9c7','#ffc2b8','#d9b8ff');soft(.85,.15,.4,'#ffb347');
+    ribbon(.14,'#ff9a3c','#ff5f8f',.09);ribbon(.7,'#ff6f91','#a77bff',.11);bead(.82,.3,.13,'#ff8a3d');bead(.17,.83,.16,'#d46bff')}
+  else if(n===3){fill('#d8fbf4','#bfe4ff');soft(.2,.8,.5,'#3fd6c0');soft(.9,.2,.45,'#5fb4ff');
+    ribbon(.2,'#2fd6c8','#2f8bff',.08);ribbon(.76,'#43b7ff','#45e0b0',.1);bead(.15,.33,.09,'#1fbfd0');bead(.86,.68,.14,'#2f8bff')}
+  else if(n===4){fill('#0a0b1e','#17122e','#08111f');soft(.15,.25,.4,'#3b2a8a');soft(.9,.7,.45,'#0f5a78');
+    bead(.82,.17,.14,'#7a6bff');bead(.14,.68,.11,'#27c4d9');bead(.75,.87,.2,'#c04fd0');
+    for(let i=0;i<70;i++){b.fillStyle='rgba(255,255,255,'+(.2+(i%5)*.15)+')';b.beginPath();b.arc((i*137.5)%W,(i*89.7)%H,(i%3)*.5+.4,0,7);b.fill()}}
+  else if(n===5){fill('#f6f2ff','#eef7ff');
+    ribbon(.08,'#ffb3c7','#c7b3ff',.07);ribbon(.24,'#c7b3ff','#a8e1ff',.12);ribbon(.6,'#a8e1ff','#b8f2d6',.09);ribbon(.77,'#ffd8a8','#ffb3c7',.13)}
+  else if(n===6){fill('#ffffff','#e6ebf2');
+    for(let i=0;i<34;i++)bead(((i*.618+.07)%1),((i*.7548+.04)%1),.012+((i*7)%11)*.0045,'#9fb0c8')}
+  else if(n===7)fill('#ffffff');
+  else if(n===8)fill('#000000');
+  else if(n===9)fill('#dfe0e4','#c3c5cc');
+  else if(n===10){fill('#7fc0ff','#cfe9ff','#f4fbff');
+    [[.2,.18],[.75,.3],[.4,.78],[.9,.85]].forEach(([x,y])=>{soft(x,y,.09,'#ffffff');soft(x+.14,y+.01,.07,'#ffffff')})}
+  else if(n===11){fill('#3a2a6b','#c4507a','#ff9a5a','#ffd48a');soft(.5,.82,.22,'#fff0b0')}
+  else if(n===13){fill('#eefff5','#cdf5e2','#e9f7ff');soft(.85,.2,.45,'#7fe8b8');soft(.1,.8,.45,'#8fdcff');
+    ribbon(.13,'#63dca6','#6fd0e8',.1);bead(.8,.3,.14,'#2fbf8a');bead(.16,.7,.18,'#45c9b0');bead(.85,.86,.09,'#6bd36b')}
+  else if(n===14){fill('#fff4e8','#ffd9c2','#ffc7d4');soft(.2,.15,.4,'#ffb27a');soft(.9,.8,.5,'#ff8fa8');
+    bead(.8,.17,.2,'#ff9466');bead(.14,.34,.09,'#ff7a90');bead(.2,.82,.22,'#ffac5c');bead(.83,.67,.08,'#ff6f7d')}
+  else if(n===15){fill('#030b24','#0a2a66','#04102e');soft(.8,.2,.45,'#1d6bff');soft(.15,.75,.45,'#00b3c4');
+    ribbon(.12,'#1f5fff','#35d6ff',.09);ribbon(.75,'#4b3bff','#1fc8d8',.11);bead(.82,.32,.13,'#3d8bff');bead(.18,.66,.16,'#22c6e8')}
+  else if(n===16){fill('#ffffff','#f4f5fb');
+    ['#ff5f7a','#ffa63d','#ffe14d','#4fdc85','#45b6ff','#8b6cff'].forEach((c,i)=>ribbon(.03+i*.16,c,['#ffa63d','#ffe14d','#4fdc85','#45b6ff','#8b6cff','#ff5f7a'][i],.07));
+    bead(.82,.2,.13,'#b9c6ff');bead(.17,.76,.15,'#ffc4dd')}
+  else if(n===17){fill('#e9f0ff','#f7ecff','#fff0e8');soft(.25,.22,.3,'#6f9bff');soft(.8,.5,.34,'#ff7fc0');soft(.3,.82,.3,'#ffb45f');
+    const step=W/11;
+    for(let x=0;x<W;x+=step){const g=b.createLinearGradient(x,0,x+step,0);
+      g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(.3,'rgba(255,255,255,.08)');g.addColorStop(.85,'rgba(90,90,150,.06)');g.addColorStop(1,'rgba(90,90,150,.22)');
+      b.fillStyle=g;b.fillRect(x,0,step,H)}}
+  else if(n===18){fill('#07030f','#120822','#030a16');soft(.1,.25,.35,'#ff2fa8');soft(.92,.45,.4,'#16d9ff');soft(.3,.85,.35,'#8b3bff');
+    ribbon(.16,'#ff2fa8','#8b3bff',.1);ribbon(.72,'#16d9ff','#3bff9d',.1);bead(.83,.29,.1,'#ff4fc0');bead(.14,.62,.12,'#2fe0ff')}
+  else if(n===19){fill('#fdeef4','#ffdce8','#fff6f2');soft(.8,.2,.4,'#ffb3cd');
+    const petal=(x,y,r,a)=>{b.save();b.translate(x,y);b.rotate(a);b.fillStyle='rgba(255,128,170,.55)';b.beginPath();b.moveTo(0,r);
+      b.bezierCurveTo(r,r*.3,r*.7,-r,r*.15,-r*.75);b.lineTo(0,-r*.55);b.lineTo(-r*.15,-r*.75);b.bezierCurveTo(-r*.7,-r,-r,r*.3,0,r);b.fill();b.restore()};
+    for(let i=0;i<48;i++)petal(((i*.618+.03)%1)*W,((i*.7548+.11)%1)*H,5+(i*7)%9,i*2.4);
+    for(const [x,y] of [[.14,.14],[.86,.3],[.2,.8],[.82,.86]])for(let i=0;i<5;i++){const a=i*1.2566;petal(x*W+Math.sin(a)*19,y*H-Math.cos(a)*19,19,a+Math.PI)}}
+  else if(n===20){fill('#8fd3ff','#e8f8ff');soft(.78,.14,.16,'#fff6c2');
+    const band=(y,c,a)=>{b.fillStyle=c;b.beginPath();b.moveTo(0,y*H);
+      b.bezierCurveTo(W*.3,(y-a)*H,W*.7,(y+a)*H,W,y*H);b.lineTo(W,H);b.lineTo(0,H);b.fill()};
+    band(.56,'#1f9fd1',.004);band(.64,'#3fc6d8',.025);band(.72,'#a9eee6',.035);band(.75,'#ffffff',.035);band(.765,'#f4dcae',.035)}
+  else if(n===21){fill('#b9cdfa','#f6d7e4','#fff0dc');soft(.3,.3,.2,'#fff3c4');
+    const range=(y,c,pts)=>{b.fillStyle=c;b.beginPath();b.moveTo(0,H);pts.forEach((p,i)=>b.lineTo(i/(pts.length-1)*W,(y+p)*H));b.lineTo(W,H);b.fill()};
+    range(.56,'#a9a6d6',[.04,-.06,.01,-.11,-.02,-.07,.03]);range(.68,'#7d7fbd',[-.05,.02,-.07,.01,-.04,.03,-.02]);
+    range(.8,'#525793',[.02,-.04,.03,-.02,.04,-.06,0]);range(.9,'#343a6b',[-.02,.02,-.03,.01,-.01,.02,-.02])}
+  else if(n===22){fill('#1d4a46','#2f6b55','#0d2420');soft(.6,.22,.35,'#bfe8b0');
+    const row=(y,c,count,h,shift)=>{b.fillStyle=c;for(let i=0;i<=count;i++){const x=(i+shift)*W/count,th=h*H*(.75+((i*37)%10)/20);
+      for(let k=0;k<3;k++){const top=y*H-th+k*th*.22,half=W/count*(.45+k*.2);b.beginPath();b.moveTo(x,top);b.lineTo(x+half,top+th*.45);b.lineTo(x-half,top+th*.45);b.fill()}}
+      b.fillRect(0,y*H-h*H*.12,W,H)};
+    row(.66,'#24574a',9,.14,0);row(.8,'#163c33',7,.17,.45);row(.95,'#09211c',5,.2,.1)}
+  else if(n===23){fill('#fbfaf8','#eeece9');soft(.2,.3,.35,'#d9d5d2');soft(.85,.75,.4,'#d6d2d8');b.lineCap='round';
+    for(let i=0;i<14;i++){b.strokeStyle=i%5===0?'rgba(190,150,90,.5)':'rgba(110,108,120,'+(.1+(i%4)*.06)+')';b.lineWidth=i%5===0?1.8:.6+(i%3)*.7;
+      let x=((i*.618)%1)*W*1.4-W*.2,y=((i*.317)%1)*H*.9-H*.1;b.beginPath();b.moveTo(x,y);
+      for(let k=1;k<9;k++){x+=W*.07+Math.sin(i*3+k*2.1)*W*.06;y+=H*.04+Math.cos(i+k*1.7)*H*.025;b.lineTo(x,y)}b.stroke()}}
+  else if(n===24){fill('#02030a','#0b1030','#1a1440');soft(.75,.3,.3,'#3a3f9a');soft(.2,.65,.3,'#5a2a70');
+    for(let i=0;i<230;i++){b.fillStyle='rgba(255,255,255,'+(.25+(i%6)*.13)+')';b.beginPath();b.arc(((i*.618034)%1)*W,((i*.754877+(i%7)*.013)%1)*H,(i%29===0?1.8:.35+(i%4)*.22),0,7);b.fill()}
+    b.fillStyle='#fdf3cf';b.beginPath();b.arc(W*.78,H*.16,W*.07,0,7);b.fill();b.fillStyle='#0b0f2c';b.beginPath();b.arc(W*.75,H*.148,W*.062,0,7);b.fill()}
+  else fill('#f3eadc','#e3d3bd');
+}
+function paintBg(){
+  const bg=document.createElement('canvas'),b=bg.getContext('2d');
+  bg.width=W*D;bg.height=H*D;b.scale(D,D);
+  const dark=!photo&&(S.wall?darkWalls.includes(S.wall):S.style===2);
+  document.body.classList.toggle('dark',dark||!!photo);
+  const glow=(x,y,r,c,a)=>{
+    const g=b.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,c+a);g.addColorStop(1,c+'00');
+    b.fillStyle=g;b.fillRect(x-r,y-r,r*2,r*2);
+  };
+  if(photo){
+    const k=Math.max(W/photo.width,H/photo.height);
+    b.drawImage(photo,(W-photo.width*k)/2,(H-photo.height*k)/2,photo.width*k,photo.height*k);
+  }else if(S.wall){
+    wallpaper(b,S.wall);
+  }else if(dark){
+    b.fillStyle='#0b0907';b.fillRect(0,0,W,H);
+    [[.08,.42,'#8a5a1e'],[.95,.38,'#6e2f16'],[.25,.62,'#6b5a22'],[.8,.64,'#9a6a2a'],[.5,.52,'#5a4318'],[.02,.7,'#3d4a22']]
+      .forEach(([x,y,c])=>glow(x*W,y*H,W*.48,c,'cc'));
+    for(let i=0;i<26;i++)glow((i*137.5)%W,H*.5+Math.sin(i*2.7)*H*.16,10+(i*11)%22,['#e0a850','#c9782f','#d9c48a'][i%3],'55');
+  }else{
+    const g=b.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#f6f6f7');g.addColorStop(1,'#e9eaec');
+    b.fillStyle=g;b.fillRect(0,0,W,H);
+  }
+  if(S.text&&![3,4,5,6,7,8,11,12,13,14,16,18,19,20,21,22,23,24,25,26,27].includes(S.style)&&S.style<28&&!grid){
+    const size=Math.min(W*.12,58);
+    b.fillStyle=dark||photo?'rgba(255,255,255,.8)':'#2a2c31';b.textAlign='center';b.textBaseline='middle';
+    b.font='200 '+size+'px system-ui';
+    b.fillText(S.title||'Liquid Glass',W/2,H/2,W*.9);
+    b.font='500 12px system-ui';
+    if(!S.title)b.fillText('O R B    P R O',W/2,H/2+size*.85);
+  }
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bg);
+}
+function resize(){
+  D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*D;cv.height=H*D;gl.viewport(0,0,cv.width,cv.height);
+  home.x=W/2;home.y=H/2;
+  blobs.forEach(o=>{o.x=home.x;o.y=home.y;o.vx=o.vy=0});
+  paintBg();
+  balls.forEach(b=>{respawn(b,true);b.wait=0});
+  state='idle';melt=0;drops.forEach(d=>d.life=0);
+}
+
+// ձայները ստեղծվում են տեղում, առանց ձայնային ֆայլերի
+let audio=null,bus=null;
+function unlock(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audio){
+    audio=new AC();
+    bus=audio.createGain();bus.connect(audio.destination);
+    // մեղմ արձագանք
+    const delay=audio.createDelay(),back=audio.createGain(),soft=audio.createBiquadFilter();
+    delay.delayTime.value=.17;back.gain.value=.32;soft.type='lowpass';soft.frequency.value=2600;
+    bus.connect(delay);delay.connect(soft);soft.connect(back);back.connect(delay);back.connect(audio.destination);
+  }
+  if(audio.state!=='running')audio.resume();
+}
+function tone(freq,at,length,level,attack,to,type){
+  const t=audio.currentTime+at,o=audio.createOscillator(),g=audio.createGain();
+  o.type=type||'sine';
+  o.frequency.setValueAtTime(freq,t);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,t+.09);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(level,t+attack);
+  g.gain.exponentialRampToValueAtTime(.0001,t+length);
+  o.connect(g);g.connect(bus);o.start(t);o.stop(t+length+.05);
+}
+// 10 մեղեդի × 2 հնչերանգ
+function extraSound(i,k,v){
+  const type=i<10?'sine':'triangle',base=(i<10?440:330)*k,l=.22*v;
+  const n=(semi,at,len,to)=>tone(base*Math.pow(2,semi/12),at,len,l,.006,to&&base*Math.pow(2,to/12),type);
+  [()=>[0,4,7,12].forEach((x,j)=>n(x,j*.08,.4)),
+   ()=>[12,7,4,0].forEach((x,j)=>n(x,j*.08,.4)),
+   ()=>[0,3,7,10].forEach(x=>n(x,0,1.1)),
+   ()=>{n(12,0,.15);n(12,.14,.3)},
+   ()=>n(0,0,.5,19),
+   ()=>n(19,0,.5,0),
+   ()=>[12,14,12,14,12].forEach((x,j)=>n(x,j*.06,.1)),
+   ()=>[0,2,4,7,9,12].forEach((x,j)=>n(x+5,j*.05,.6)),
+   ()=>{n(-24,0,.6);n(-12,.02,.35)},
+   ()=>[24,19,28,31,26].forEach((x,j)=>n(x,j*.05,.25))][i%10]();
+}
+function play(release){
+  if(!S.sound||!S.volume||!audio)return;
+  bus.gain.value=S.volume/100*.6;
+  const k=release?.75:1,v=release?.55:1;
+  const voice=S.tone?S.tone-1:[0,1,2,3,1,1,2,2,3,0,0,1,2,1,2,1,3,0,3,3,1,13,5,12,4,7,4,5][S.style%28];
+  if(S.tone>14){extraSound(S.tone-15,k,v);return}
+  if(voice===0){ // ջրի կաթիլ
+    tone(380*k,0,.22,.5*v,.008,980*k);tone(760*k,.06,.3,.16*v,.01,1500*k);
+  }else if(voice===1){ // բյուրեղյա զանգ
+    [1318,1976,2637,3520].forEach((f,i)=>tone(f*k,i*.012,1.6-i*.25,.2*v/(i+1),.004));
+  }else if(voice===2){ // լույսի շունչ
+    [392,587,784,1175].forEach((f,i)=>{tone(f*k,i*.03,1.3,.13*v,.18);tone(f*k*1.006,i*.03,1.3,.09*v,.22)});
+  }else if(voice===4){ // մարիմբա
+    [523,659,784].forEach((f,i)=>{tone(f*k,i*.08,.35,.3*v,.004);tone(f*k*4,i*.08,.08,.06*v,.003)});
+  }else if(voice===5){ // տավիղ
+    [392,494,587,784,988,1175].forEach((f,i)=>tone(f*k,i*.045,1.1,.16*v,.008));
+  }else if(voice===6){ // տիեզերք
+    tone(160*k,0,1.4,.3*v,.3,640*k);tone(322*k,.1,1.5,.14*v,.4,1290*k);tone(2093*k,.25,.9,.05*v,.1);
+  }else if(voice===8){ // երաժշտական տուփ
+    [1047,1319,1568,2093].forEach((f,i)=>tone(f*k,i*.13,.7,.2*v,.003));
+  }else if(voice===9){ // թմբուկ
+    tone(190*k,0,.25,.6*v,.003,60);tone(140*k,.14,.22,.4*v,.003,50);
+  }else if(voice===10){ // թռչուն
+    [0,.11,.26].forEach(at=>tone(2200*k,at,.09,.18*v,.008,3400*k));
+  }else if(voice===11){ // ռետրո
+    [262,330,392,523,659].forEach((f,i)=>tone(f*k,i*.05,.07,.22*v,.002));
+  }else if(voice===12){ // գոնգ
+    [110,163,221,333].forEach((f,i)=>tone(f*k,0,2.4-i*.35,.32*v/(i+1),.006));
+  }else if(voice===13){ // դաշնամուր
+    [262,330,392].forEach(f=>{tone(f*k,0,1.2,.2*v,.004);tone(f*k*2,0,.5,.06*v,.004)});
+  }else if(voice===7){ // փոքրիկ պայթյուն
+    tone(620*k,0,.09,.5*v,.003,1700*k);tone(150,0,.12,.3*v,.004,70);
+  }else{ // կախարդական փայլ
+    [880,1109,1319,1760,2217].forEach((f,i)=>tone(f*k,i*.065,.9,.14*v,.006));
+  }
+}
+
+function poke(angle,force){
+  const f=force*S.wobble/100*(isJelly(S.style)?1.35:1);
+  m2.vx+=Math.cos(2*angle)*f;m2.vy+=Math.sin(2*angle)*f;
+  m3.vx-=Math.cos(3*angle)*f*.6;m3.vy-=Math.sin(3*angle)*f*.6;
+}
+function buzz(){
+  if(!S.vibe||!navigator.vibrate)return;
+  if(S.power<3){navigator.vibrate([8,18,35][S.power]);return}
+  if(S.power>4){
+    const i=S.power-5,len=[8,18,35,60][Math.floor(i/5)],count=1+i%5;
+    for(let j=0;j<count;j++)setTimeout(()=>navigator.vibrate(j%2?Math.ceil(len/2):len),j*(70+(i%3)*35));
+    return;
+  }
+  const [first,gap,second]=S.power===3?[18,110,18]:[35,220,18];
+  navigator.vibrate(first);setTimeout(()=>navigator.vibrate(second),gap);
+}
+
+cv.addEventListener('pointerdown',e=>{
+  unlock();
+  if(state==='puddle'){
+    if(e.clientY>H-radius()*1.3)revive();
+    return;
+  }
+  document.getElementById('panel').classList.remove('open');
+  const h=blobs[0],dx=e.clientX-h.x,dy=e.clientY-h.y;
+  if(Math.hypot(dx,dy)>radius()*1.15)return;
+  drag={id:e.pointerId,dx,dy,x:h.x,y:h.y,sx:e.clientX,sy:e.clientY};
+  cv.setPointerCapture(e.pointerId);
+  poke(Math.atan2(dy,dx),-S.size*.035);ripple=0;buzz();play();$('hint').style.opacity=0;
+});
+cv.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){drag.x=e.clientX-drag.dx;drag.y=e.clientY-drag.dy}});
+function release(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(S.gravity&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>20){state='fall';blobs[0].vx*=1.6;blobs[0].vy*=1.3}
+  const moved=Math.hypot(blobs[0].x-home.x,blobs[0].y-home.y)>40;
+  drag=null;
+  unlock();if(moved)play(true);
+  const h=blobs[0];
+  poke(Math.atan2(h.y-home.y,h.x-home.x),S.size*.025);buzz();
+}
+cv.addEventListener('pointerup',release);
+cv.addEventListener('pointercancel',release);
+
+const sparks=Array.from({length:24},()=>({x:0,y:0,vx:0,vy:0,r:1,life:0}));
+let next=0,tick=0,finger=null;
+function spark(x,y,r,vx,vy){
+  Object.assign(sparks[next],{x,y,r:r*S.glow/100,vx,vy,life:1,g:0});
+  next=(next+1)%24;
+}
+// ամեն գունդ իր էֆեկտներն ունի. fx[տեսակ] = [մատ, փայլեր, հետք]
+const fxFor=style=>(S.fx&&S.fx[style])||[true,style===3,style===3];
+const fx=i=>fxFor(S.style)[i];
+function trail(){
+  tick++;
+  sparks.forEach(p=>{p.vy+=p.g||0;p.x+=p.vx;p.y+=p.vy;p.life=Math.max(0,p.life-.011)});
+    const h=blobs[0],R=radius(),speed=Math.hypot(h.vx,h.vy);
+  // ավազից հատիկներ են թափվում
+  if(isSand(S.style)&&state==='idle'&&tick%3===0){
+    const x=(Math.random()-.5)*R*1.5,grain=sparks[next];
+    spark(h.x+x,h.y+Math.sqrt(Math.max(0,R*R-x*x))*.92,R*.035,0,.6);grain.g=.12;
+  }
+  // շարժվելիս՝ լայն շողք, լողալիս՝ մանր փայլեր
+  if(fx(2)&&speed>1.2&&tick%3===0)spark(h.x,h.y,R*.95,0,0);
+  else if(fx(1)&&tick%9===0){
+    const a=Math.random()*Math.PI*2,d=R*(1.08+Math.random()*.3);
+    spark(h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,R*.07,Math.cos(a)*.25-h.vx*.3,Math.sin(a)*.25-h.vy*.3);
+  }
+}
+cv.addEventListener('pointerdown',e=>{
+  if(!drag&&fx(0)){finger=e.pointerId;spark(e.clientX,e.clientY,22,0,0)}
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerId!==finger||drag)return;
+  spark(e.clientX,e.clientY,tick%2?26:9,(Math.random()-.5)*.8,(Math.random()-.5)*.8);
+});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>finger=null));
+
+const palettes=[null,
+  ['#faa833','#e63d6b','#bd6bf7','#389efa'],
+  ['#2fd6c8','#1d7ff0','#4b4fe0','#8fe3ff'],
+  ['#b8ef8a','#17b978','#0b7a75','#6fe7c0'],
+  ['#ffc2d4','#ff5c8a','#c93a7c','#ff9fb6'],
+  ['#ffe9a8','#e9b949','#b9822a','#fff1c9'],
+  ['#e5d4ff','#a98bf0','#7456c8','#f3c9ff'],
+  ['#ffd0b8','#ff7a59','#e8435a','#ffb37a'],
+  ['#d6fff0','#4fe0b0','#14a8a0','#a8f0ff'],
+  ['#5566cc','#20255e','#6a3fb5','#1d6fa8'],
+  ['#e8c39a','#a8683a','#5e3320','#d99a5c'],
+  ['#ff2fd0','#00f0ff','#b6ff2a','#8a3bff'],
+  ['#a9d67a','#3f8f3f','#1f5a3a','#d8c474'],
+  ['#ff4d4d','#ffd23f','#3ddc84','#4d8dff']];
+for(let i=0;i<20;i++){const h=(i*47)%360;palettes.push([hsl(h,.9,.72),hsl((h+35)%360,.82,.56),hsl((h+(i%2?80:300))%360,.7,.46),hsl((h+160)%360,.8,.7)])}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const colors=()=>(palettes[S.palette]||palettes[1]).map(rgb);
+const balls=Array.from({length:10},(_,i)=>({x:0,y:0,vx:0,vy:0,r:16+(i*11)%19,wait:0,seed:i*2.4}));
+function respawn(b,anywhere){
+  b.x=b.r+Math.random()*Math.max(1,W-b.r*2);
+  b.y=anywhere?H*(.1+Math.random()*.8):H+b.r;
+  b.vx=b.vy=0;
+}
+const br=b=>b.r*S.bsize/100*(PANE?.6:1);
+function float(){
+  const now=performance.now()/1000,h=blobs[0],R=radius();
+  balls.forEach(b=>{
+    if(b.wait>0){if(--b.wait===0)respawn(b,false);return}
+    const r=br(b),lift=[-.008,.008,0][S.bdir],sp=S.bspeed/100;
+    b.vx=(b.vx+Math.sin(now*.6+b.seed)*.012)*.985;
+    b.vy=(b.vy+(S.bdir===2?Math.cos(now*.5+b.seed*1.7)*.012:lift))*.985;
+    const dx=b.x-h.x,dy=b.y-h.y,d=Math.hypot(dx,dy)||1,min=R+r;
+    if(d<min){b.vx+=dx/d*(min-d)*.01;b.vy+=dy/d*(min-d)*.01}
+    b.x+=b.vx*sp;b.y+=b.vy*sp;
+    if(b.x<r){b.x=r;b.vx=Math.abs(b.vx)}
+    if(b.x>W-r){b.x=W-r;b.vx=-Math.abs(b.vx)}
+    if(S.bdir===2){if(b.y<r){b.y=r;b.vy=Math.abs(b.vy)}if(b.y>H-r){b.y=H-r;b.vy=-Math.abs(b.vy)}}
+    else if(S.bdir===1){if(b.y>H+r){respawn(b,false);b.y=-r}}
+    else if(b.y<-r)respawn(b,false);
+  });
+}
+// հպումից փուչիկը պայթում է և քիչ անց նորից հայտնվում
+cv.addEventListener('pointerdown',e=>{
+  const h=blobs[0];
+  if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<=radius()*1.15)return;
+  const b=balls.slice(0,S.bubbles?S.balls:0).find(b=>!b.wait&&Math.hypot(e.clientX-b.x,e.clientY-b.y)<br(b)+10);
+  if(!b)return;
+  b.wait=150;
+  for(let i=0;i<6;i++){const a=i*1.047;spark(b.x,b.y,6,Math.cos(a)*1.8,Math.sin(a)*1.8)}
+  unlock();buzz();
+  if(S.sound&&S.volume){bus.gain.value=S.volume/100*.6;tone(900,0,.12,.35,.004,1900)}
+});
+
+function spring(o,tx,ty,k,damp){
+  o.vx=(o.vx+(tx-o.x)*k)*damp;o.vy=(o.vy+(ty-o.y)*k)*damp;
+  o.x+=o.vx;o.y+=o.vy;
+}
+// ձգողականություն. idle՝ լողում է, fall՝ ընկնում է, puddle՝ ջուր է դարձել
+let state='idle',melt=0;
+const drops=Array.from({length:8},()=>({x:0,y:0,vx:0,vy:0,r:0,life:0}));
+const isSlime=n=>n>=60&&n<=62,isSand=n=>n===63||n===64,isSnake=n=>n===65||n===66,isJelly=n=>(n>=67&&n<=71)||n===75,isBear=n=>n>=72;
+const shapeFor=(style,shape)=>style>=72&&style<=74?39:style===75?38:shape;
+const segments=Array.from({length:8},()=>({x:0,y:0}));
+let heading={x:1,y:0};
+function snakeStep(){
+  const h=blobs[0],gap=radius()*.62;
+  let prev=h;
+  segments.forEach((q,i)=>{
+    const dx=q.x-prev.x,dy=q.y-prev.y,d=Math.hypot(dx,dy);
+    if(d>gap){q.x=prev.x+dx/d*gap;q.y=prev.y+dy/d*gap}
+    else if(d<1){q.x=prev.x-heading.x*gap;q.y=prev.y-heading.y*gap}
+    prev=q;
+  });
+  const v=Math.hypot(h.vx,h.vy);
+  if(v>.25){heading.x+=(h.vx/v-heading.x)*.2;heading.y+=(h.vy/v-heading.y)*.2;
+    const l=Math.hypot(heading.x,heading.y)||1;heading.x/=l;heading.y/=l}
+}
+// ինչ է պոկվում կամ կախվում գնդից
+function bodyParts(){
+  const h=blobs[0],R=radius(),now=performance.now()/1000;
+  if(isSnake(S.style))return segments.map((q,i)=>{
+    const w=Math.sin(now*5-i*.9)*R*.16;
+    return {x:q.x-heading.y*w,y:q.y+heading.x*w,r:R*(.86-i*.078)};
+  });
+  if(isSlime(S.style))return segments.map((q,i)=>{
+    if(i>5)return {x:0,y:0,r:0};
+    const phase=(now*(.22+(i%3)*.05)+i*.37)%1;
+    return {x:h.x+(i-2.5)*R*.3,y:h.y+R*.7+phase*phase*R*1.5,r:R*(.2-phase*.13)};
+  });
+  if(isSand(S.style)||isJelly(S.style)||isBear(S.style))return segments.map(()=>({x:0,y:0,r:0}));
+  return satellites();
+}
+let breathing=0,inhaling=null;
+// կիսված էկրանի մասում գունդը փոքրանում է, որ ամբողջը երևա
+const fit=()=>PANE?Math.min(1,Math.min(W,H)/420):1;
+let stunt=null;
+const stuntT=()=>stunt&&performance.now()<stunt.until?(performance.now()-stunt.from)/(stunt.until-stunt.from):-1;
+const swell=()=>{const k=stuntT();return k>=0&&stunt.type==='grow'?1+.55*Math.sin(Math.PI*k):1};
+const radius=()=>swell()*Math.min(S.size*fit(),W*(PANE?.27:.47),H*(PANE?.25:.38))*breath()*(isSnake(S.style)?.5:1);
+// շնչառություն. 4 վայրկյան ներշնչում, 6 վայրկյան արտաշնչում
+function breath(){
+  if(!breathing)return 1;
+  const t=((performance.now()-breathing)/1000)%10;
+  const k=t<4?(1-Math.cos(Math.PI*t/4))/2:(1+Math.cos(Math.PI*(t-4)/6))/2;
+  return .65+.55*k;
+}
+const floorY=()=>H-radius()*.06;
+let sink=0;
+function thud(speed){
+  poke(Math.PI/2,Math.min(speed,18)*.5);buzz();
+  if(S.sound&&S.volume&&audio){bus.gain.value=S.volume/100*.6;tone(210,0,.2,Math.min(.5,speed*.035),.005,90)}
+}
+function burst(speed){
+  const h=blobs[0],R=radius();
+  state='puddle';ripple=0;
+  drops.forEach((d,i)=>{
+    const side=i%2?1:-1;
+    Object.assign(d,{x:h.x+side*R*.3,y:floorY()-R*.2,vx:side*(1.5+Math.random()*6),vy:-(4+Math.random()*Math.min(11,speed*.6)),r:R*(.09+Math.random()*.13),life:1});
+  });
+  h.vx=h.vy=0;buzz();
+  if(S.sound&&S.volume&&audio){
+    bus.gain.value=S.volume/100*.6;
+    for(let i=0;i<7;i++)tone(260+Math.random()*500,i*.035,.18,.22,.004,900+Math.random()*900);
+  }
+}
+function fall(){
+  const h=blobs[0],R=radius();
+  h.vy+=.5;h.vx*=.996;h.x+=h.vx;h.y+=h.vy;
+  if(h.x<R||h.x>W-R){
+    const speed=Math.abs(h.vx);
+    h.x=Math.max(R,Math.min(W-R,h.x));h.vx*=-.75;
+    if(speed>2){poke(0,speed*.6);thud(speed)}
+  }
+  if(h.y<R){h.y=R;h.vy=Math.abs(h.vy)*.7}
+  if(h.y>H-24-R){
+    const speed=h.vy;
+    h.y=H-24-R;
+    if(speed>7)burst(speed);
+    else{h.vy=-speed*.45;h.vx*=.94;if(speed>2)thud(speed);else h.vy=0}
+  }
+}
+function splash(){
+  drops.forEach(d=>{
+    if(!d.life)return;
+    if(state==='puddle'){
+      d.vy+=.5;d.x+=d.vx;d.y+=d.vy;
+      if(d.x<d.r||d.x>W-d.r){d.vx*=-.7;d.x=Math.max(d.r,Math.min(W-d.r,d.x))}
+      // հատակին հասնելով՝ ներծծվում է ջրի մեջ
+      if(d.y>floorY()){d.y=floorY();d.vy=0;d.vx*=.86;d.r*=.95}
+    }else{
+      // վերածնվելիս կաթիլները հետ են հավաքվում
+      const h=blobs[0];d.x+=(h.x-d.x)*.1;d.y+=(h.y-d.y)*.1;
+      if(Math.hypot(h.x-d.x,h.y-d.y)<8)d.life=0;
+    }
+  });
+}
+function revive(){
+  if(state==='idle')return;
+  state='idle';drag=null;ripple=0;
+  const R=radius();
+  drops.forEach((d,i)=>Object.assign(d,{x:Math.max(R*.2,Math.min(W-R*.2,blobs[0].x+(i-3.5)*R*.55)),y:floorY(),vx:0,vy:0,r:R*(.12+(i%3)*.04),life:1}));
+  unlock();play();
+}
+function setGravity(on){
+  const h=blobs[0];
+  if(on)$('hint').style.opacity=0;
+  else revive();
+}
+
+// փոքր կաթիլները պտտվում են գնդի շուրջ, միանում նրան ու նորից պոկվում
+function satellites(){
+  const h=blobs[0],R=radius(),now=performance.now()/1000;
+  return drops.map((d,i)=>{
+    if(!S.showdrops||i>=S.liquid)return {x:0,y:0,r:0};
+    const a=now*(.22+(i%3)*.09)*(i%2?1:-1)+i*2.4;
+    const dist=R*(1.48+.38*Math.sin(now*(.55+i*.07)+i*1.7));
+    return {x:h.x+Math.cos(a)*dist,y:h.y+Math.sin(a)*dist,r:R*(.08+(i%3)*.035)};
+  });
+}
+function step(){
+  const t=isSlime(S.style)?1.15:S.thick/10,now=performance.now()/1000,f=S.float/100;
+  if(state==='fall'&&!drag)fall();
+  else if(state==='puddle'){const h=blobs[0];h.vx=h.vy=0;h.y+=(floorY()-h.y)*.3}
+  else{
+    const A=Math.min(W,H)*.22*(.4+f);
+    const [px,py]=isSnake(S.style)&&!S.path?[Math.sin(now*.55)*W*.34,Math.sin(now*.9)*H*.24]:S.path>3?((([a,b,p])=>[Math.sin(now*.45*a+p)*A*1.2,Math.sin(now*.45*b)*A])(PATHS[S.path-4])):[[Math.sin(now*.7)*30*f,Math.sin(now*1.1)*40*f],[Math.cos(now*.9)*A,Math.sin(now*.9)*A],
+      [Math.sin(now*.8)*A*1.3,Math.sin(now*1.6)*A*.6],[Math.sin(now*.7)*A,A*.5-Math.abs(Math.sin(now*2.4))*A*1.3]][S.path];
+    const k=stuntT(),A2=Math.min(W,H)*.27*Math.sin(Math.PI*Math.max(0,k));
+    let tx=home.x+px*fit(),ty=home.y+py*fit();
+    if(k>=0&&stunt.type==='spin'){tx=home.x+Math.cos(k*19)*A2;ty=home.y+Math.sin(k*19)*A2}
+    if(k>=0&&stunt.type==='jump'){tx=home.x+Math.sin(k*12)*A2*.5;ty=home.y+A2*.5-Math.abs(Math.sin(k*16))*A2*1.7}
+    spring(blobs[0],drag?drag.x:tx,drag?drag.y:ty,.06-.03*t,.82-.12*t);
+  }
+  melt+=((state==='puddle'?1:0)-melt)*(state==='puddle'?.14:.07);
+  sink=state==='puddle'?Math.min(1,sink+.012):sink*.9;
+  splash();
+  // պոչը հետևում է ուշացումով. սա է մածուցիկությունը
+  for(let i=1;i<5;i++){
+    const a=blobs[i-1];
+    spring(blobs[i],a.x,a.y,.09-.055*t,.76-.1*t);
+    const dx=blobs[i].x-blobs[0].x,dy=blobs[i].y-blobs[0].y,dist=Math.hypot(dx,dy),max=S.size*(.5+i*.38)*(isSlime(S.style)?1.7:1);
+    if(dist>max){blobs[i].x=blobs[0].x+dx/dist*max;blobs[i].y=blobs[0].y+dy/dist*max}
+  }
+  const jelly=isJelly(S.style);
+  if(jelly){
+    const h=blobs[0];
+    m2.vx+=(h.vx-(h.px||0))*.25;m2.vy-=(h.vy-(h.py||0))*.25;h.px=h.vx;h.py=h.vy;
+    if(Math.random()<.008)poke(Math.random()*6.3,radius()*.03);
+  }
+  spring(m2,0,0,jelly?.06:.035,jelly?.985:.965-.04*t);spring(m3,0,0,jelly?.11:.06,jelly?.975:.955-.04*t);
+  for(const m of[m2,m3]){const l=Math.hypot(m.x,m.y),max=S.size*(jelly?.17:.2);if(l>max){m.x*=max/l;m.y*=max/l}}
+  ripple=Math.min(1,ripple+.018);
+  if(isSnake(S.style))snakeStep();
+  trail();
+  float();
+  if(breathing){
+    const now2=((performance.now()-breathing)/1000)%10<4;
+    if(now2!==inhaling){inhaling=now2;toast(say(now2?'Ներշնչեք':'Արտաշնչեք'))}
+  }
+}
+
+let last=0,acc=0;
+// բազմապակի. մեկ կտավի վրա շատ գնդեր, ամեն մեկը իր վանդակում
+const SETS=[[...Array(76).keys()],[...Array(12).keys()].map(i=>48+i),[...Array(7).keys()].map(i=>60+i),[67,68,69,70,71]];
+let grid=null,gridSet=0;
+function shuffled(set,n){
+  const pool=[];
+  while(pool.length<n)pool.push(...[...SETS[set]].sort(()=>Math.random()-.5));
+  return pool.slice(0,n);
+}
+function cellAt(i){
+  const n=grid.length,tall=H>=W;
+  let cols=n<=4?2:n<=12?3:4;
+  if(!tall)cols=Math.ceil(n/cols);
+  const rows=Math.ceil(n/cols),w=W/cols,h=(H-80)/rows;
+  return {x:(i%cols)*w,y:Math.floor(i/cols)*h,w,h};
+}
+function drawGrid(t){
+  const now=t/1000;
+  gl.enable(gl.SCISSOR_TEST);
+  gl.uniform2f(u.res,W,H);gl.uniform1f(u.D,D);gl.uniform1f(u.melt,0);gl.uniform1f(u.sink,0);
+  gl.uniform4fv(u.ball,new Float32Array(40));gl.uniform4fv(u.spark,new Float32Array(96));
+  gl.uniform3fv(u.pal,colors().flat());gl.uniform1f(u.bend,S.bend/100);gl.uniform1f(u.prism,S.prism/100);
+  gl.uniform1f(u.time,now%628.318);gl.uniform1f(u.shape,0);
+  grid.forEach((g,i)=>{
+    const c=cellAt(i),style=g.style,R=Math.min(c.w,c.h)*(isSnake(style)?.22:.34);
+    g.v=(g.v-g.k*.08)*.9;g.k+=g.v;
+    const x=c.x+c.w/2+Math.sin(now*.8+i*1.7)*c.w*.035,y=c.y+c.h/2+Math.cos(now+i*2.3)*c.h*.03;
+    const parts=new Float32Array(39);
+    parts.set([x,y,R],0);
+    if(isSnake(style))for(let k=1;k<7;k++)parts.set([x-k*R*.5,y+Math.sin(now*4-k)*R*.35,R*(.85-k*.09)],k*3);
+    if(isSlime(style))for(let k=1;k<4;k++){const ph=(now*.3+k*.37)%1;parts.set([x+(k-2)*R*.45,y+R*.7+ph*ph*R*.8,R*(.2-ph*.12)],k*3)}
+    gl.scissor(Math.floor(c.x*D),Math.floor((H-c.y-c.h)*D),Math.ceil(c.w*D),Math.ceil(c.h*D));
+    gl.uniform3fv(u.blob,parts);gl.uniform2f(u.head,x,y);gl.uniform1f(u.R,R);gl.uniform1f(u.style,style);gl.uniform1f(u.tint,S.palette?1:0);
+    gl.uniform2f(u.dir,1,0);gl.uniform1f(u.shape,shapeFor(style,0));const jig=isJelly(style)?Math.sin(now*5+i)*R*.05:0;
+    gl.uniform2f(u.m2,g.k*R*.2+jig,0);gl.uniform2f(u.m3,0,g.k*R*.14);
+    gl.uniform1f(u.ripple,1);
+    if(style>27&&style<48){const [a,b]=DUOS[style-28];gl.uniform3fv(u.ca,rgb(a));gl.uniform3fv(u.cb,rgb(b));gl.uniform1f(u.pat,(style-28)%5)}
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  });
+  // կոճակների տակի շերտը
+  gl.scissor(0,0,Math.ceil(W*D),Math.floor(80*D));
+  gl.uniform3fv(u.blob,new Float32Array(39));gl.uniform2f(u.head,-999,-999);gl.uniform1f(u.R,10);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.disable(gl.SCISSOR_TEST);
+}
+function openGrid(n){
+  grid=shuffled(gridSet,n).map(style=>({style,k:0,v:.25}));
+  panel.classList.remove('open');document.body.classList.add('grid');
+  paintBg();unlock();play();
+  toast(say('Հպեք՝ փոխելու համար, պահեք՝ ընտրելու համար'));
+}
+function closeGrid(){grid=null;document.body.classList.remove('grid');paintBg()}
+let press=null;
+addEventListener('pointerdown',e=>{
+  if(!grid||e.target!==cv)return;
+  e.stopPropagation();unlock();
+  const i=grid.findIndex((g,i)=>{const c=cellAt(i);return e.clientX>=c.x&&e.clientX<c.x+c.w&&e.clientY>=c.y&&e.clientY<c.y+c.h});
+  if(i<0)return;
+  press={i,at:e.timeStamp};
+},true);
+addEventListener('pointerup',e=>{
+  if(!grid||!press)return;
+  const g=grid[press.i],set=SETS[gridSet],long=e.timeStamp-press.at>500;press=null;
+  if(long){closeGrid();remember();apply({style:g.style});play();return}
+  g.style=set[(set.indexOf(g.style)+1)%set.length];g.v=.3;buzz();play();
+},true);
+addEventListener('pointercancel',()=>press=null,true);
+
+function loop(t){
+  acc+=Math.min(t-last,100);last=t;
+  while(acc>=16.6){step();acc-=16.6}
+  if(divided){requestAnimationFrame(loop);return}
+  if(grid){drawGrid(t);if(snap)capture();requestAnimationFrame(loop);return}
+  const R=radius(),k=R/S.size;
+  gl.uniform2f(u.res,W,H);
+  const hues=colors();
+  gl.uniform3fv(u.pal,hues.flat());gl.uniform1f(u.tint,S.palette?1:0);
+  gl.uniform4fv(u.ball,balls.flatMap((b,i)=>[b.x,b.y,S.bubbles&&i<S.balls&&!b.wait?br(b):0,S.bcolor===1?1:0]));
+  gl.uniform3fv(u.bhue,balls.flatMap((b,i)=>S.bcolor>2?rgb(SWATCH[S.bcolor-3]):S.bcolor===2?[0,1,2].map(n=>.55+.45*Math.cos(6.283*(t/9000+i*.11+n/3))):S.palette?hues[i%4]:rgb(['#ff6b8f','#ffb03a','#3fc9a0','#3d9bff','#a472ff'][i%5])));
+  gl.uniform2f(u.head,blobs[0].x,blobs[0].y);
+  gl.uniform1f(u.melt,melt);gl.uniform1f(u.sink,sink);
+  gl.uniform3fv(u.blob,[...blobs.flatMap((o,i)=>[o.x,o.y,i&&(melt>.05||isSnake(S.style)||isSand(S.style)||isJelly(S.style)||isBear(S.style))?0:R*[1,.8,.66,.54,.44][i]*(i&&S.shape>2?.55:1)]),...(state==='puddle'||melt>.05||drops.some(d=>d.life)?drops.map(d=>({x:d.x,y:d.y,r:d.life?d.r:0})):bodyParts()).flatMap(d=>[d.x,d.y,d.r])]);
+  gl.uniform2f(u.m2,m2.x*k,m2.y*k);gl.uniform2f(u.m3,m3.x*k,m3.y*k);
+  gl.uniform4fv(u.spark,sparks.flatMap(p=>[p.x,p.y,p.r,p.life*p.life]));gl.uniform2f(u.dir,heading.x,heading.y);
+  gl.uniform4fv(u.sc,isSand(S.style)?[.93,.7,.34,1]:S.sparkc>4?[...rgb(SWATCH[S.sparkc-5]),1]:[[0,0,0,0],[1,.72,.12,1],[1,.3,.6,1],[.2,.6,1,1],[.12,.78,.45,1]][S.sparkc]);gl.uniform1f(u.D,D);
+  if(S.shape>17&&S.shape<38)gl.uniform4fv(u.sh,SHAPES[S.shape-18]);
+  if(S.style>27&&S.style<48){const [a,b]=DUOS[S.style-28];gl.uniform3fv(u.ca,rgb(a));gl.uniform3fv(u.cb,rgb(b));gl.uniform1f(u.pat,(S.style-28)%5)}gl.uniform1f(u.style,S.style);gl.uniform1f(u.shape,shapeFor(S.style,S.shape));gl.uniform1f(u.R,R);
+  gl.uniform1f(u.bend,S.bend/100);gl.uniform1f(u.prism,S.prism/100);
+  gl.uniform1f(u.time,(t/1000)%628.318);gl.uniform1f(u.ripple,ripple);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  if(snap)capture();
+  requestAnimationFrame(loop);
+}
+
+const panel=document.getElementById('panel');
+const $=id=>document.getElementById(id);
+
+// թարգմանություններ. հայերենը հիմնական տեքստն է
+const words={
+  'Կարգավորումներ':['Settings','Настройки'],
+  'Գնդի տեսակը':['Orb style','Вид шара'],
+  'Ջրի կաթիլ':['Water drop','Капля воды'],
+  'Բյուրեղ':['Crystal','Кристалл'],
+  'Լույսի ալիք':['Light wave','Световая волна'],
+  'Ծիածան':['Iridescent','Радуга'],
+  'Գունային գամմա':['Color palette','Цветовая гамма'],
+  'Թափանցիկ':['Clear','Прозрачный'],
+  'Արևածագ':['Sunrise','Рассвет'],
+  'Օվկիանոս':['Ocean','Океан'],
+  'Զմրուխտ':['Emerald','Изумруд'],
+  'Վարդ':['Rose','Роза'],
+  'Ոսկի':['Gold','Золото'],
+  'Փուչիկներ':['Bubbles','Пузыри'],
+  'Գունավոր':['Colored','Цветные'],
+  'Քանակը':['Count','Количество'],
+  'Ձևը':['Shape','Форма'],
+  'Կլոր':['Round','Круг'],
+  'Կաթիլ':['Drop','Капля'],
+  'Ձվաձև':['Oval','Овал'],
+  'Տեսքը':['Appearance','Внешний вид'],
+  'Չափս':['Size','Размер'],
+  'Բեկում':['Refraction','Преломление'],
+  'Ծիածանի երանգ':['Rainbow tint','Радужный оттенок'],
+  'Գրություն':['Title text','Надпись'],
+  'Իմ ֆոնը':['My background','Свой фон'],
+  'Ընտրել նկար':['Choose photo','Выбрать фото'],
+  'Շարժումը':['Motion','Движение'],
+  'Մածուցիկություն':['Viscosity','Вязкость'],
+  'Ծփանք':['Wobble','Колебания'],
+  'Լողալ':['Floating','Плавание'],
+  'Ձայն':['Sound','Звук'],
+  'Ձայնի ուժ':['Volume','Громкость'],
+  'Թրթռոց':['Vibration','Вибрация'],
+  'Վերականգնել սկզբնականը':['Reset to default','Сбросить настройки']
+};
+const more={"Կարգավորումներ": ["Ajustes", "Réglages", "Einstellungen", "Impostazioni", "设置", "الإعدادات"], "Գնդի տեսակը": ["Estilo de esfera", "Style de sphère", "Kugelstil", "Stile della sfera", "球体样式", "نمط الكرة"], "Ջրի կաթիլ": ["Gota de agua", "Goutte d’eau", "Wassertropfen", "Goccia d’acqua", "水滴", "قطرة ماء"], "Բյուրեղ": ["Cristal", "Cristal", "Kristall", "Cristallo", "水晶", "كريستال"], "Լույսի ալիք": ["Onda de luz", "Onde lumineuse", "Lichtwelle", "Onda di luce", "光波", "موجة ضوء"], "Ծիածան": ["Iridiscente", "Irisé", "Irisierend", "Iridescente", "炫彩", "قزحي"], "Գունային գամմա": ["Paleta de colores", "Palette", "Farbpalette", "Tavolozza", "配色", "لوحة الألوان"], "Թափանցիկ": ["Transparente", "Transparent", "Transparent", "Trasparente", "透明", "شفاف"], "Արևածագ": ["Amanecer", "Aurore", "Sonnenaufgang", "Alba", "日出", "شروق"], "Օվկիանոս": ["Océano", "Océan", "Ozean", "Oceano", "海洋", "محيط"], "Զմրուխտ": ["Esmeralda", "Émeraude", "Smaragd", "Smeraldo", "翡翠", "زمردي"], "Վարդ": ["Rosa", "Rose", "Rose", "Rosa", "玫瑰", "وردي"], "Ոսկի": ["Oro", "Or", "Gold", "Oro", "金色", "ذهبي"], "Փուչիկներ": ["Burbujas", "Bulles", "Blasen", "Bolle", "气泡", "فقاعات"], "Գունավոր": ["De colores", "Colorées", "Farbig", "Colorate", "彩色", "ملونة"], "Քանակը": ["Cantidad", "Nombre", "Anzahl", "Quantità", "数量", "العدد"], "Ձևը": ["Forma", "Forme", "Form", "Forma", "形状", "الشكل"], "Կլոր": ["Redonda", "Ronde", "Rund", "Rotonda", "圆形", "دائري"], "Կաթիլ": ["Gota", "Goutte", "Tropfen", "Goccia", "水滴形", "قطرة"], "Ձվաձև": ["Ovalada", "Ovale", "Oval", "Ovale", "椭圆", "بيضاوي"], "Տեսքը": ["Apariencia", "Apparence", "Darstellung", "Aspetto", "外观", "المظهر"], "Չափս": ["Tamaño", "Taille", "Größe", "Dimensione", "大小", "الحجم"], "Բեկում": ["Refracción", "Réfraction", "Brechung", "Rifrazione", "折射", "الانكسار"], "Ծիածանի երանգ": ["Tono arcoíris", "Teinte arc-en-ciel", "Regenbogenschimmer", "Riflesso arcobaleno", "彩虹色", "ألوان الطيف"], "Գրություն": ["Título", "Titre", "Titeltext", "Titolo", "标题文字", "العنوان"], "Իմ ֆոնը": ["Mi fondo", "Mon fond", "Mein Hintergrund", "Il mio sfondo", "我的背景", "خلفيتي"], "Ընտրել նկար": ["Elegir foto", "Choisir une photo", "Foto wählen", "Scegli foto", "选择照片", "اختر صورة"], "Շարժումը": ["Movimiento", "Mouvement", "Bewegung", "Movimento", "动态", "الحركة"], "Մածուցիկություն": ["Viscosidad", "Viscosité", "Zähigkeit", "Viscosità", "黏稠度", "اللزوجة"], "Ծփանք": ["Oscilación", "Ondulation", "Wackeln", "Oscillazione", "晃动", "التمايل"], "Լողալ": ["Flotación", "Flottement", "Schweben", "Fluttuazione", "漂浮", "الطفو"], "Ձայն": ["Sonido", "Son", "Ton", "Suono", "声音", "الصوت"], "Ձայնի ուժ": ["Volumen", "Volume", "Lautstärke", "Volume", "音量", "مستوى الصوت"], "Թրթռոց": ["Vibración", "Vibration", "Vibration", "Vibrazione", "振动", "الاهتزاز"], "Վերականգնել սկզբնականը": ["Restablecer", "Réinitialiser", "Zurücksetzen", "Ripristina", "恢复默认", "إعادة الضبط"]};
+for(const key in words)words[key].push(...more[key]);
+words['Կիսել էկրանը']=['Split screen','Разделить экран','Pantalla dividida','Écran partagé','Geteilter Bildschirm','Schermo diviso','分屏','تقسيم الشاشة'];
+words['Ցուցադրել']=['Show','Показывать','Mostrar','Afficher','Anzeigen','Mostra','显示','إظهار'];
+words['Ձգողականություն']=['Gravity','Гравитация','Gravedad','Gravité','Schwerkraft','Gravità','重力','الجاذبية'];
+words['Վերածնել']=['Revive','Возродить','Revivir','Renaître','Wiederbeleben','Rigenera','重生','إحياء'];
+Object.entries({"Մարգարիտ": "Pearl|Жемчуг|Perla|Perle|Perle|Perla|珍珠|لؤلؤة", "Հեղուկ մետաղ": "Liquid metal|Жидкий металл|Metal líquido|Métal liquide|Flüssigmetall|Metallo liquido|液态金属|معدن سائل", "Գալակտիկա": "Galaxy|Галактика|Galaxia|Galaxie|Galaxie|Galassia|星系|مجرة", "Լավա": "Lava|Лава|Lava|Lave|Lava|Lava|熔岩|حمم", "Հյուսիսափայլ": "Northern lights|Северное сияние|Aurora boreal|Aurore boréale|Polarlicht|Aurora boreale|极光|الشفق القطبي", "Պղպջակ": "Soap bubble|Мыльный пузырь|Pompa de jabón|Bulle de savon|Seifenblase|Bolla di sapone|肥皂泡|فقاعة صابون", "Պաստառներ": "Wallpapers|Обои|Fondos|Fonds d’écran|Hintergrundbilder|Sfondi|壁纸|الخلفيات", "Ավտոմատ": "Auto|Авто|Automático|Auto|Automatisch|Automatico|自动|تلقائي", "Սովորական": "Classic|Обычные|Clásicos|Classiques|Klassisch|Classici|经典|عادية", "Լիլա": "Lilac|Сирень|Lila|Lilas|Flieder|Lilla|丁香|ليلكي", "Ծովալիք": "Lagoon|Лагуна|Laguna|Lagon|Lagune|Laguna|泻湖|بحيرة", "Գիշեր": "Night|Ночь|Noche|Nuit|Nacht|Notte|夜色|ليل", "Մետաքս": "Silk|Шёлк|Seda|Soie|Seide|Seta|丝绸|حرير", "Կաթիլներ": "Droplets|Капли|Gotas|Gouttes|Tropfen|Gocce|水珠|قطرات", "Սպիտակ": "White|Белые|Blanco|Blanc|Weiß|Bianco|白色|أبيض", "Սև": "Black|Чёрные|Negro|Noir|Schwarz|Nero|黑色|أسود", "Մոխրագույն": "Gray|Серые|Gris|Gris|Grau|Grigio|灰色|رمادي", "Երկինք": "Sky|Небо|Cielo|Ciel|Himmel|Cielo|天空|سماء", "Մայրամուտ": "Sunset|Закат|Atardecer|Coucher de soleil|Sonnenuntergang|Tramonto|日落|غروب", "Բեժ": "Beige|Бежевые|Beige|Beige|Beige|Beige|米色|بيج"}).forEach(([k,v])=>words[k]=v.split('|'));
+Object.entries({"Արագ գործողություններ": "Quick actions|Быстрые действия|Acciones rápidas|Actions rapides|Schnellaktionen|Azioni rapide|快捷操作|إجراءات سريعة", "Անակնկալ": "Surprise me|Удиви меня|Sorpréndeme|Surprise|Überraschung|Sorprendimi|随机惊喜|فاجئني", "Մաքուր էկրան": "Clean screen|Чистый экран|Pantalla limpia|Écran épuré|Nur die Kugel|Schermo pulito|纯净模式|شاشة نظيفة", "Պահպանել նկարը": "Save picture|Сохранить снимок|Guardar imagen|Enregistrer l’image|Bild speichern|Salva immagine|保存图片|حفظ الصورة", "Իմ ընտրանին": "My favorites|Избранное|Mis favoritos|Mes favoris|Favoriten|Preferiti|我的收藏|المفضلة", "Հիշել այս տեսքը": "Save this look|Запомнить вид|Guardar este estilo|Mémoriser ce style|Look merken|Salva questo stile|记住此外观|احفظ هذا المظهر", "Կրկնակի հպեք՝ վերադառնալու համար": "Double-tap to bring the controls back|Дважды коснитесь, чтобы вернуть кнопки|Toca dos veces para volver|Touchez deux fois pour revenir|Doppeltippen, um zurückzukehren|Tocca due volte per tornare|双击返回|انقر مرتين للعودة", "Պահպանված է": "Saved|Сохранено|Guardado|Enregistré|Gespeichert|Salvato|已保存|تم الحفظ", "Դատարկ է": "Empty slot|Пусто|Vacío|Vide|Leer|Vuoto|空|فارغ"}).forEach(([k,v])=>words[k]=v.split('|'));
+Object.entries({"Պլազմա": "Plasma|Плазма|Plasma|Plasma|Plasma|Plasma|等离子|بلازما", "Արև": "Sun|Солнце|Sol|Soleil|Sonne|Sole|太阳|الشمس", "Լուսին": "Moon|Луна|Luna|Lune|Mond|Luna|月亮|القمر", "Սառույց": "Ice|Лёд|Hielo|Glace|Eis|Ghiaccio|冰晶|جليد", "Նեոն": "Neon|Неон|Neón|Néon|Neon|Neon|霓虹|نيون", "Թանաք": "Ink|Чернила|Tinta|Encre|Tinte|Inchiostro|水墨|حبر", "Օպալ": "Opal|Опал|Ópalo|Opale|Opal|Opale|蛋白石|أوبال", "Դիսկո": "Disco|Диско|Disco|Disco|Disco|Disco|迪斯科|ديسكو", "Հեղուկ կաթիլներ": "Liquid droplets|Жидкие капли|Gotas líquidas|Gouttelettes|Tröpfchen|Goccioline|液滴|قطيرات سائلة"}).forEach(([k,v])=>words[k]=v.split('|'));
+Object.entries({"Ուղիղ պահեք՝ մասերը իրար տակ": "Hold upright: parts stack top and bottom|Держите вертикально: части друг под другом|En vertical: partes una sobre otra|En portrait : parties l’une sous l’autre|Hochkant: Teile übereinander|In verticale: parti una sopra l’altra|竖屏：上下分屏|بالوضع العمودي: الأقسام فوق بعضها", "Հորիզոնական պահեք՝ մասերը կողք կողքի": "Turn sideways: parts sit side by side|Поверните горизонтально: части рядом|En horizontal: partes lado a lado|En paysage : parties côte à côte|Querformat: Teile nebeneinander|In orizzontale: parti affiancate|横屏：左右分屏|بالوضع الأفقي: الأقسام جنباً إلى جنب", "Քաշեք գունավոր բռնակը՝ մասի չափը փոխելու համար": "Drag the rainbow handle to resize a part|Тяните радужную ручку, чтобы изменить размер|Arrastra el tirador de colores para cambiar el tamaño|Faites glisser la poignée colorée pour redimensionner|Ziehe den bunten Griff, um die Größe zu ändern|Trascina la maniglia colorata per ridimensionare|拖动彩色手柄调整大小|اسحب المقبض الملون لتغيير الحجم"}).forEach(([k,v])=>words[k]=v.split('|'));
+const extra={"Settings": ["Ajustes", "Ayarlar", "Налаштування", "設定", "설정", "सेटिंग्स"], "Orb style": ["Estilo da esfera", "Küre stili", "Стиль кулі", "球のスタイル", "구슬 스타일", "गोले की शैली"], "Water drop": ["Gota de água", "Su damlası", "Крапля води", "水滴", "물방울", "पानी की बूँद"], "Crystal": ["Cristal", "Kristal", "Кристал", "クリスタル", "크리스털", "क्रिस्टल"], "Light wave": ["Onda de luz", "Işık dalgası", "Світлова хвиля", "光の波", "빛의 파동", "प्रकाश तरंग"], "Iridescent": ["Iridescente", "Yanardöner", "Веселка", "虹色", "무지갯빛", "इंद्रधनुषी"], "Color palette": ["Paleta de cores", "Renk paleti", "Палітра", "カラーパレット", "색상 팔레트", "रंग पट्टिका"], "Clear": ["Transparente", "Şeffaf", "Прозорий", "透明", "투명", "पारदर्शी"], "Sunrise": ["Nascer do sol", "Gün doğumu", "Світанок", "朝焼け", "일출", "सूर्योदय"], "Ocean": ["Oceano", "Okyanus", "Океан", "海", "바다", "महासागर"], "Emerald": ["Esmeralda", "Zümrüt", "Смарагд", "エメラルド", "에메랄드", "पन्ना"], "Rose": ["Rosa", "Gül", "Троянда", "ローズ", "장미", "गुलाब"], "Gold": ["Ouro", "Altın", "Золото", "ゴールド", "황금", "सोना"], "Bubbles": ["Bolhas", "Baloncuklar", "Бульбашки", "泡", "거품", "बुलबुले"], "Colored": ["Coloridas", "Renkli", "Кольорові", "カラー", "컬러", "रंगीन"], "Count": ["Quantidade", "Sayı", "Кількість", "数", "개수", "संख्या"], "Shape": ["Forma", "Şekil", "Форма", "形", "모양", "आकार"], "Round": ["Redonda", "Yuvarlak", "Круг", "丸", "원형", "गोल"], "Drop": ["Gota", "Damla", "Крапля", "しずく形", "물방울형", "बूँद"], "Oval": ["Oval", "Oval", "Овал", "楕円", "타원", "अंडाकार"], "Appearance": ["Aparência", "Görünüm", "Вигляд", "外観", "모양새", "रूप"], "Size": ["Tamanho", "Boyut", "Розмір", "大きさ", "크기", "माप"], "Refraction": ["Refração", "Kırılma", "Заломлення", "屈折", "굴절", "अपवर्तन"], "Rainbow tint": ["Tom arco-íris", "Gökkuşağı tonu", "Веселковий відтінок", "虹の色味", "무지개 색조", "इंद्रधनुषी आभा"], "Title text": ["Título", "Başlık yazısı", "Напис", "タイトル文字", "제목 글자", "शीर्षक"], "My background": ["Meu fundo", "Arka planım", "Моє тло", "自分の背景", "내 배경", "मेरी पृष्ठभूमि"], "Choose photo": ["Escolher foto", "Fotoğraf seç", "Вибрати фото", "写真を選ぶ", "사진 선택", "फ़ोटो चुनें"], "Motion": ["Movimento", "Hareket", "Рух", "動き", "움직임", "गति"], "Viscosity": ["Viscosidade", "Akışkanlık", "В’язкість", "粘り", "점성", "गाढ़ापन"], "Wobble": ["Oscilação", "Salınım", "Коливання", "揺れ", "출렁임", "डगमगाहट"], "Floating": ["Flutuação", "Süzülme", "Плавання", "浮遊", "떠다니기", "तैरना"], "Sound": ["Som", "Ses", "Звук", "サウンド", "소리", "ध्वनि"], "Volume": ["Volume", "Ses düzeyi", "Гучність", "音量", "음량", "आवाज़"], "Vibration": ["Vibração", "Titreşim", "Вібрація", "振動", "진동", "कंपन"], "Reset to default": ["Repor", "Sıfırla", "Скинути", "初期設定に戻す", "초기화", "रीसेट करें"], "Split screen": ["Dividir ecrã", "Bölünmüş ekran", "Розділити екран", "画面分割", "화면 분할", "स्क्रीन बाँटें"], "Show": ["Mostrar", "Göster", "Показувати", "表示", "표시", "दिखाएँ"], "Gravity": ["Gravidade", "Yerçekimi", "Гравітація", "重力", "중력", "गुरुत्वाकर्षण"], "Revive": ["Reviver", "Canlandır", "Відродити", "よみがえる", "되살리기", "पुनर्जीवित करें"], "Pearl": ["Pérola", "İnci", "Перлина", "真珠", "진주", "मोती"], "Liquid metal": ["Metal líquido", "Sıvı metal", "Рідкий метал", "液体金属", "액체 금속", "तरल धातु"], "Galaxy": ["Galáxia", "Galaksi", "Галактика", "銀河", "은하", "आकाशगंगा"], "Lava": ["Lava", "Lav", "Лава", "溶岩", "용암", "लावा"], "Northern lights": ["Aurora boreal", "Kuzey ışıkları", "Північне сяйво", "オーロラ", "북극광", "ध्रुवीय ज्योति"], "Soap bubble": ["Bolha de sabão", "Sabun köpüğü", "Мильна бульбашка", "シャボン玉", "비눗방울", "साबुन का बुलबुला"], "Wallpapers": ["Fundos", "Duvar kâğıtları", "Шпалери", "壁紙", "배경화면", "वॉलपेपर"], "Auto": ["Automático", "Otomatik", "Авто", "自動", "자동", "स्वतः"], "Classic": ["Clássicos", "Klasik", "Звичайні", "クラシック", "클래식", "साधारण"], "Lilac": ["Lilás", "Leylak", "Бузок", "ライラック", "라일락", "बकाइन"], "Lagoon": ["Lagoa", "Lagün", "Лагуна", "ラグーン", "석호", "लैगून"], "Night": ["Noite", "Gece", "Ніч", "夜", "밤", "रात"], "Silk": ["Seda", "İpek", "Шовк", "シルク", "비단", "रेशम"], "Droplets": ["Gotas", "Damlalar", "Краплі", "水玉", "물방울들", "बूँदें"], "White": ["Branco", "Beyaz", "Білі", "白", "흰색", "सफ़ेद"], "Black": ["Preto", "Siyah", "Чорні", "黒", "검정", "काला"], "Gray": ["Cinzento", "Gri", "Сірі", "グレー", "회색", "धूसर"], "Sky": ["Céu", "Gökyüzü", "Небо", "空", "하늘", "आसमान"], "Sunset": ["Pôr do sol", "Gün batımı", "Захід сонця", "夕焼け", "노을", "सूर्यास्त"], "Beige": ["Bege", "Bej", "Бежеві", "ベージュ", "베이지", "बेज"], "Quick actions": ["Ações rápidas", "Hızlı işlemler", "Швидкі дії", "クイック操作", "빠른 작업", "त्वरित क्रियाएँ"], "Surprise me": ["Surpreende-me", "Şaşırt beni", "Здивуй мене", "おまかせ", "깜짝 선택", "मुझे चौंकाएँ"], "Clean screen": ["Ecrã limpo", "Temiz ekran", "Чистий екран", "すっきり画面", "깔끔한 화면", "साफ़ स्क्रीन"], "Save picture": ["Guardar imagem", "Resmi kaydet", "Зберегти знімок", "画像を保存", "사진 저장", "चित्र सहेजें"], "My favorites": ["Favoritos", "Favorilerim", "Вибране", "お気に入り", "즐겨찾기", "पसंदीदा"], "Save this look": ["Guardar este visual", "Bu görünümü kaydet", "Запам’ятати вигляд", "この見た目を保存", "이 모습 저장", "यह रूप सहेजें"], "Double-tap to bring the controls back": ["Toque duas vezes para voltar", "Geri dönmek için çift dokunun", "Торкніться двічі, щоб повернутися", "ダブルタップで戻る", "두 번 탭하면 돌아옵니다", "लौटने के लिए दो बार टैप करें"], "Saved": ["Guardado", "Kaydedildi", "Збережено", "保存しました", "저장됨", "सहेजा गया"], "Empty slot": ["Vazio", "Boş", "Порожньо", "空き", "비어 있음", "खाली"], "Plasma": ["Plasma", "Plazma", "Плазма", "プラズマ", "플라스마", "प्लाज़्मा"], "Sun": ["Sol", "Güneş", "Сонце", "太陽", "태양", "सूरज"], "Moon": ["Lua", "Ay", "Місяць", "月", "달", "चाँद"], "Ice": ["Gelo", "Buz", "Лід", "氷", "얼음", "बर्फ़"], "Neon": ["Néon", "Neon", "Неон", "ネオン", "네온", "निऑन"], "Ink": ["Tinta", "Mürekkep", "Чорнило", "墨", "잉크", "स्याही"], "Opal": ["Opala", "Opal", "Опал", "オパール", "오팔", "ओपल"], "Disco": ["Disco", "Disko", "Диско", "ミラーボール", "디스코", "डिस्को"], "Liquid droplets": ["Gotículas", "Sıvı damlacıkları", "Рідкі краплі", "液体のしずく", "액체 방울", "तरल बूँदें"], "Hold upright: parts stack top and bottom": ["Na vertical: partes em cima e em baixo", "Dik tutun: bölümler alt alta", "Тримайте вертикально: частини одна під одною", "縦向き：上下に分割", "세로로: 위아래 분할", "सीधा रखें: हिस्से ऊपर-नीचे"], "Turn sideways: parts sit side by side": ["Na horizontal: partes lado a lado", "Yan çevirin: bölümler yan yana", "Поверніть горизонтально: частини поруч", "横向き：左右に分割", "가로로: 좌우 분할", "आड़ा करें: हिस्से अगल-बगल"], "Drag the rainbow handle to resize a part": ["Arraste a pega colorida para redimensionar", "Boyutlandırmak için renkli tutamacı sürükleyin", "Тягніть кольорову ручку, щоб змінити розмір", "虹色のつまみをドラッグしてサイズ変更", "무지개 손잡이를 끌어 크기 조절", "आकार बदलने के लिए रंगीन हैंडल खींचें"]};
+for(const key in words)words[key].push(...extra[words[key][0]]);
+Object.assign(words,{"Սիրտ": ["Heart", "Сердце", "Corazón", "Cœur", "Herz", "Cuore", "爱心", "قلب", "Coração", "Kalp", "Серце", "ハート", "하트", "दिल"], "Աստղ": ["Star", "Звезда", "Estrella", "Étoile", "Stern", "Stella", "星形", "نجمة", "Estrela", "Yıldız", "Зірка", "星", "별", "तारा"], "Քառակուսի": ["Square", "Квадрат", "Cuadrado", "Carré", "Quadrat", "Quadrato", "方形", "مربع", "Quadrado", "Kare", "Квадрат", "四角", "사각형", "वर्ग"], "Վեցանկյուն": ["Hexagon", "Шестиугольник", "Hexágono", "Hexagone", "Sechseck", "Esagono", "六边形", "سداسي", "Hexágono", "Altıgen", "Шестикутник", "六角形", "육각형", "षट्भुज"], "Եռանկյուն": ["Triangle", "Треугольник", "Triángulo", "Triangle", "Dreieck", "Triangolo", "三角形", "مثلث", "Triângulo", "Üçgen", "Трикутник", "三角", "삼각형", "त्रिभुज"], "Ծաղիկ": ["Flower", "Цветок", "Flor", "Fleur", "Blume", "Fiore", "花形", "زهرة", "Flor", "Çiçek", "Квітка", "花", "꽃", "फूल"], "Ադամանդ": ["Diamond", "Ромб", "Diamante", "Diamant", "Diamant", "Diamante", "钻石", "ماسة", "Diamante", "Elmas", "Ромб", "ダイヤ", "다이아", "हीरा"], "Պատիճ": ["Capsule", "Капсула", "Cápsula", "Capsule", "Kapsel", "Capsula", "胶囊", "كبسولة", "Cápsula", "Kapsül", "Капсула", "カプセル", "캡슐", "कैप्सूल"], "Երեքնուկ": ["Clover", "Клевер", "Trébol", "Trèfle", "Kleeblatt", "Trifoglio", "三叶草", "برسيم", "Trevo", "Yonca", "Конюшина", "クローバー", "클로버", "तिपतिया"], "Կաթոց": ["Drip", "Капель", "Goteo", "Goutte", "Tropfen", "Goccia", "滴水", "قطرة", "Gota", "Damla", "Крапля", "しずく", "물방울", "टपक"], "Զանգ": ["Bell", "Колокольчик", "Campana", "Cloche", "Glocke", "Campana", "铃声", "جرس", "Sino", "Çan", "Дзвіночок", "ベル", "종소리", "घंटी"], "Շունչ": ["Breath", "Дыхание", "Aliento", "Souffle", "Hauch", "Respiro", "呼吸", "نَفَس", "Sopro", "Nefes", "Подих", "息吹", "숨결", "साँस"], "Կախարդանք": ["Magic", "Магия", "Magia", "Magie", "Magie", "Magia", "魔法", "سحر", "Magia", "Sihir", "Магія", "魔法", "마법", "जादू"], "Մարիմբա": ["Marimba", "Маримба", "Marimba", "Marimba", "Marimba", "Marimba", "马林巴", "ماريمبا", "Marimba", "Marimba", "Маримба", "マリンバ", "마림바", "मरिम्बा"], "Տավիղ": ["Harp", "Арфа", "Arpa", "Harpe", "Harfe", "Arpa", "竖琴", "قيثارة", "Harpa", "Arp", "Арфа", "ハープ", "하프", "वीणा"], "Տիեզերք": ["Space", "Космос", "Espacio", "Espace", "Weltraum", "Spazio", "太空", "فضاء", "Espaço", "Uzay", "Космос", "宇宙", "우주", "अंतरिक्ष"], "Պայթյուն": ["Pop", "Хлопок", "Pop", "Pop", "Plopp", "Pop", "爆裂", "فرقعة", "Estouro", "Pıt", "Хлопок", "ポップ", "팝", "पॉप"], "Թույլ": ["Light", "Слабая", "Suave", "Légère", "Leicht", "Leggera", "轻", "خفيف", "Leve", "Hafif", "Слабка", "弱", "약하게", "हल्का"], "Միջին": ["Medium", "Средняя", "Media", "Moyenne", "Mittel", "Media", "中", "متوسط", "Média", "Orta", "Середня", "中", "보통", "मध्यम"], "Ուժեղ": ["Strong", "Сильная", "Fuerte", "Forte", "Stark", "Forte", "强", "قوي", "Forte", "Güçlü", "Сильна", "強", "강하게", "तेज़"]});
+Object.assign(words,{"Էֆեկտներ այս գնդի համար": ["Effects for this orb", "Эффекты этого шара", "Efectos de esta esfera", "Effets de cette sphère", "Effekte dieser Kugel", "Effetti di questa sfera", "此球体的效果", "تأثيرات هذه الكرة", "Efeitos desta esfera", "Bu kürenin efektleri", "Ефекти цієї кулі", "この球のエフェクト", "이 구슬의 효과", "इस गोले के प्रभाव"], "Մատի էֆեկտ": ["Finger glow", "След пальца", "Rastro del dedo", "Trace du doigt", "Fingerspur", "Scia del dito", "手指光效", "أثر الإصبع", "Rasto do dedo", "Parmak izi ışığı", "Слід пальця", "指の光跡", "손가락 빛", "उँगली की चमक"], "Փայլեր": ["Sparkles", "Искры", "Destellos", "Étincelles", "Funkeln", "Scintille", "闪光", "بريق", "Brilhos", "Işıltılar", "Іскри", "きらめき", "반짝임", "चमक-दमक"], "Շողքի հետք": ["Light trail", "Световой шлейф", "Estela de luz", "Traînée lumineuse", "Lichtschweif", "Scia luminosa", "光影拖尾", "ذيل ضوئي", "Rasto de luz", "Işık kuyruğu", "Світловий шлейф", "光の尾", "빛 꼬리", "रोशनी की लकीर"], "Կիրառել բոլոր գնդերի վրա": ["Apply to all orbs", "Применить ко всем", "Aplicar a todas", "Appliquer à toutes", "Auf alle anwenden", "Applica a tutte", "应用到所有球体", "تطبيق على كل الكرات", "Aplicar a todas", "Tümüne uygula", "Застосувати до всіх", "すべての球に適用", "모든 구슬에 적용", "सभी गोलों पर लागू करें"], "Անջատել բոլոր էֆեկտները": ["Turn all effects off", "Выключить все эффекты", "Desactivar todo", "Tout désactiver", "Alle Effekte aus", "Disattiva tutto", "关闭所有效果", "إيقاف كل التأثيرات", "Desligar todos", "Tüm efektleri kapat", "Вимкнути всі ефекти", "すべてオフ", "모든 효과 끄기", "सभी प्रभाव बंद करें"], "Ցուցադրել կաթիլները": ["Show droplets", "Показывать капли", "Mostrar gotas", "Afficher les gouttes", "Tröpfchen anzeigen", "Mostra goccioline", "显示液滴", "إظهار القطيرات", "Mostrar gotículas", "Damlacıkları göster", "Показувати краплі", "しずくを表示", "물방울 표시", "बूँदें दिखाएँ"]});
+Object.assign(words,{"Փուչիկներ և կաթիլներ": ["Bubbles and droplets", "Пузыри и капли", "Burbujas y gotas", "Bulles et gouttes", "Blasen und Tröpfchen", "Bolle e goccioline", "气泡和液滴", "الفقاعات والقطيرات", "Bolhas e gotículas", "Baloncuklar ve damlacıklar", "Бульбашки та краплі", "泡としずく", "거품과 물방울", "बुलबुले और बूँदें"], "Ցուցադրել փուչիկները": ["Show bubbles", "Показывать пузыри", "Mostrar burbujas", "Afficher les bulles", "Blasen anzeigen", "Mostra bolle", "显示气泡", "إظهار الفقاعات", "Mostrar bolhas", "Baloncukları göster", "Показувати бульбашки", "泡を表示", "거품 표시", "बुलबुले दिखाएँ"]});
+Object.assign(words,{"Դաղձ": ["Mint", "Мята", "Menta", "Menthe", "Minze", "Menta", "薄荷", "نعناع", "Menta", "Nane", "М’ята", "ミント", "민트", "पुदीना"], "Դեղձ": ["Peach", "Персик", "Melocotón", "Pêche", "Pfirsich", "Pesca", "蜜桃", "خوخ", "Pêssego", "Şeftali", "Персик", "ピーチ", "복숭아", "आड़ू"], "Սափֆիր": ["Sapphire", "Сапфир", "Zafiro", "Saphir", "Saphir", "Zaffiro", "蓝宝石", "ياقوت أزرق", "Safira", "Safir", "Сапфір", "サファイア", "사파이어", "नीलम"], "Պրիզմա": ["Prism", "Призма", "Prisma", "Prisme", "Prisma", "Prisma", "棱镜", "موشور", "Prisma", "Prizma", "Призма", "プリズム", "프리즘", "प्रिज़्म"], "Ակոսավոր ապակի": ["Fluted glass", "Рифлёное стекло", "Vidrio acanalado", "Verre cannelé", "Riffelglas", "Vetro rigato", "长虹玻璃", "زجاج مضلع", "Vidro canelado", "Oluklu cam", "Рифлене скло", "モールガラス", "모루 유리", "धारीदार काँच"], "Նեոնային լույսեր": ["Neon lights", "Неоновые огни", "Luces de neón", "Néons", "Neonlichter", "Luci al neon", "霓虹灯光", "أضواء النيون", "Luzes néon", "Neon ışıkları", "Неонові вогні", "ネオン", "네온 불빛", "नियॉन रोशनी"], "Սակուրա": ["Sakura", "Сакура", "Sakura", "Sakura", "Sakura", "Sakura", "樱花", "ساكورا", "Sakura", "Sakura", "Сакура", "桜", "벚꽃", "सकुरा"], "Ծովափ": ["Beach", "Пляж", "Playa", "Plage", "Strand", "Spiaggia", "海滩", "شاطئ", "Praia", "Sahil", "Пляж", "ビーチ", "해변", "समुद्र तट"], "Լեռներ": ["Mountains", "Горы", "Montañas", "Montagnes", "Berge", "Montagne", "群山", "جبال", "Montanhas", "Dağlar", "Гори", "山並み", "산", "पहाड़"], "Անտառ": ["Forest", "Лес", "Bosque", "Forêt", "Wald", "Foresta", "森林", "غابة", "Floresta", "Orman", "Ліс", "森", "숲", "जंगल"], "Մարմար": ["Marble", "Мрамор", "Mármol", "Marbre", "Marmor", "Marmo", "大理石", "رخام", "Mármore", "Mermer", "Мармур", "大理石", "대리석", "संगमरमर"], "Աստղային երկինք": ["Starry sky", "Звёздное небо", "Cielo estrellado", "Ciel étoilé", "Sternenhimmel", "Cielo stellato", "星空", "سماء مرصعة بالنجوم", "Céu estrelado", "Yıldızlı gökyüzü", "Зоряне небо", "星空", "별하늘", "तारों भरा आकाश"]});
+Object.assign(words,{"Հետ բերել նախորդը": ["Undo", "Вернуть прежний", "Deshacer", "Annuler", "Rückgängig", "Annulla", "撤销", "تراجع", "Desfazer", "Geri al", "Повернути попередній", "元に戻す", "되돌리기", "पूर्ववत करें"], "Ավտոցուցադրություն": ["Slideshow", "Слайд-шоу", "Presentación", "Diaporama", "Diashow", "Presentazione", "自动展示", "عرض تلقائي", "Apresentação", "Otomatik gösteri", "Автопоказ", "自動表示", "자동 보기", "स्लाइड शो"], "Շնչառության ռեժիմ": ["Breathing mode", "Режим дыхания", "Modo respiración", "Mode respiration", "Atemmodus", "Modalità respiro", "呼吸模式", "وضع التنفس", "Modo respiração", "Nefes modu", "Режим дихання", "呼吸モード", "호흡 모드", "श्वास मोड"], "Ներշնչեք": ["Breathe in", "Вдох", "Inhala", "Inspirez", "Einatmen", "Inspira", "吸气", "شهيق", "Inspire", "Nefes al", "Вдих", "吸って", "들이쉬기", "साँस लें"], "Արտաշնչեք": ["Breathe out", "Выдох", "Exhala", "Expirez", "Ausatmen", "Espira", "呼气", "زفير", "Expire", "Nefes ver", "Видих", "吐いて", "내쉬기", "साँस छोड़ें"], "Զմրուխտ": ["Emerald", "Изумруд", "Esmeralda", "Émeraude", "Smaragd", "Smeraldo", "祖母绿", "زمرد", "Esmeralda", "Zümrüt", "Смарагд", "エメラルド", "에메랄드", "पन्ना"], "Ռուբին": ["Ruby", "Рубин", "Rubí", "Rubis", "Rubin", "Rubino", "红宝石", "ياقوت", "Rubi", "Yakut", "Рубін", "ルビー", "루비", "माणिक"], "Երկիր": ["Earth", "Земля", "Tierra", "Terre", "Erde", "Terra", "地球", "الأرض", "Terra", "Dünya", "Земля", "地球", "지구", "पृथ्वी"], "Յուպիտեր": ["Jupiter", "Юпитер", "Júpiter", "Jupiter", "Jupiter", "Giove", "木星", "المشتري", "Júpiter", "Jüpiter", "Юпітер", "木星", "목성", "बृहस्पति"], "Կարամել": ["Caramel", "Карамель", "Caramelo", "Caramel", "Karamell", "Caramello", "焦糖", "كراميل", "Caramelo", "Karamel", "Карамель", "キャラメル", "캐러멜", "कैरेमल"], "Հրավառություն": ["Fireworks", "Фейерверк", "Fuegos artificiales", "Feu d’artifice", "Feuerwerk", "Fuochi d’artificio", "烟花", "ألعاب نارية", "Fogos", "Havai fişek", "Феєрверк", "花火", "불꽃놀이", "आतिशबाज़ी"], "Մեղրախորիսխ": ["Honeycomb", "Соты", "Panal", "Rayon de miel", "Honigwabe", "Favo", "蜂巢", "قرص العسل", "Favo de mel", "Petek", "Стільники", "ハニカム", "벌집", "मधुकोश"], "Ջրահարս": ["Mermaid", "Русалка", "Sirena", "Sirène", "Meerjungfrau", "Sirena", "美人鱼", "حورية البحر", "Sereia", "Deniz kızı", "Русалка", "マーメイド", "인어", "जलपरी"], "Լավանդա": ["Lavender", "Лаванда", "Lavanda", "Lavande", "Lavendel", "Lavanda", "薰衣草", "خزامى", "Lavanda", "Lavanta", "Лаванда", "ラベンダー", "라벤더", "लैवेंडर"], "Կորալ": ["Coral", "Коралл", "Coral", "Corail", "Koralle", "Corallo", "珊瑚", "مرجاني", "Coral", "Mercan", "Корал", "コーラル", "산호", "मूँगा"], "Դաղձ": ["Mint", "Мята", "Menta", "Menthe", "Minze", "Menta", "薄荷", "نعناع", "Menta", "Nane", "М’ята", "ミント", "민트", "पुदीना"], "Կեսգիշեր": ["Midnight", "Полночь", "Medianoche", "Minuit", "Mitternacht", "Mezzanotte", "午夜", "منتصف الليل", "Meia-noite", "Gece yarısı", "Північ", "ミッドナイト", "한밤중", "आधी रात"], "Շոկոլադ": ["Chocolate", "Шоколад", "Chocolate", "Chocolat", "Schokolade", "Cioccolato", "巧克力", "شوكولاتة", "Chocolate", "Çikolata", "Шоколад", "チョコレート", "초콜릿", "चॉकलेट"], "Նեոն": ["Neon", "Неон", "Neón", "Néon", "Neon", "Neon", "霓虹", "نيون", "Néon", "Neon", "Неон", "ネオン", "네온", "नियॉन"], "Անտառ": ["Forest", "Лес", "Bosque", "Forêt", "Wald", "Foresta", "森林", "غابة", "Floresta", "Orman", "Ліс", "森", "숲", "जंगल"], "Ծիածան": ["Rainbow", "Радуга", "Arcoíris", "Arc-en-ciel", "Regenbogen", "Arcobaleno", "彩虹", "قوس قزح", "Arco-íris", "Gökkuşağı", "Веселка", "虹", "무지개", "इंद्रधनुष"], "Շողքի չափը": ["Glow size", "Размер свечения", "Tamaño del brillo", "Taille de la lueur", "Leuchtgröße", "Dimensione bagliore", "光晕大小", "حجم التوهج", "Tamanho do brilho", "Işıltı boyutu", "Розмір сяйва", "光の大きさ", "빛 크기", "चमक का आकार"], "Փայլերի գույնը": ["Sparkle colour", "Цвет искр", "Color de destellos", "Couleur des étincelles", "Funkelfarbe", "Colore scintille", "闪光颜色", "لون البريق", "Cor dos brilhos", "Işıltı rengi", "Колір іскор", "きらめきの色", "반짝임 색", "चमक का रंग"], "Գունավոր": ["Colourful", "Цветные", "De colores", "Colorées", "Bunt", "Colorate", "彩色", "ملون", "Coloridos", "Renkli", "Кольорові", "カラフル", "알록달록", "रंगीन"], "Ոսկեգույն": ["Golden", "Золотые", "Dorado", "Doré", "Golden", "Dorato", "金色", "ذهبي", "Dourado", "Altın rengi", "Золотисті", "金色", "금색", "सुनहरा"], "Վարդագույն": ["Pink", "Розовые", "Rosa", "Rose", "Rosa", "Rosa", "粉色", "وردي", "Rosa", "Pembe", "Рожеві", "ピンク", "분홍", "गुलाबी"], "Կապույտ": ["Blue", "Синие", "Azul", "Bleu", "Blau", "Blu", "蓝色", "أزرق", "Azul", "Mavi", "Сині", "青", "파랑", "नीला"], "Կանաչ": ["Green", "Зелёные", "Verde", "Vert", "Grün", "Verde", "绿色", "أخضر", "Verde", "Yeşil", "Зелені", "緑", "초록", "हरा"], "Փուչիկների չափը": ["Bubble size", "Размер пузырей", "Tamaño de burbujas", "Taille des bulles", "Blasengröße", "Dimensione bolle", "气泡大小", "حجم الفقاعات", "Tamanho das bolhas", "Baloncuk boyutu", "Розмір бульбашок", "泡の大きさ", "거품 크기", "बुलबुलों का आकार"], "Փուչիկների արագությունը": ["Bubble speed", "Скорость пузырей", "Velocidad de burbujas", "Vitesse des bulles", "Blasentempo", "Velocità bolle", "气泡速度", "سرعة الفقاعات", "Velocidade das bolhas", "Baloncuk hızı", "Швидкість бульбашок", "泡の速さ", "거품 속도", "बुलबुलों की गति"], "Դեպի վեր": ["Rising", "Вверх", "Hacia arriba", "Vers le haut", "Nach oben", "Verso l’alto", "向上", "إلى الأعلى", "Para cima", "Yukarı", "Вгору", "上へ", "위로", "ऊपर"], "Դեպի վար": ["Falling", "Вниз", "Hacia abajo", "Vers le bas", "Nach unten", "Verso il basso", "向下", "إلى الأسفل", "Para baixo", "Aşağı", "Вниз", "下へ", "아래로", "नीचे"], "Ազատ": ["Free", "Свободно", "Libre", "Libre", "Frei", "Libero", "自由", "حر", "Livre", "Serbest", "Вільно", "自由", "자유", "मुक्त"], "Կիսալուսին": ["Crescent", "Полумесяц", "Media luna", "Croissant", "Mondsichel", "Mezzaluna", "月牙", "هلال", "Crescente", "Hilal", "Півмісяць", "三日月", "초승달", "अर्धचंद्र"], "Խաչ": ["Plus", "Крест", "Cruz", "Croix", "Kreuz", "Croce", "十字", "صليب", "Cruz", "Artı", "Хрест", "十字", "십자", "क्रॉस"], "Հնգանկյուն": ["Pentagon", "Пятиугольник", "Pentágono", "Pentagone", "Fünfeck", "Pentagono", "五边形", "خماسي", "Pentágono", "Beşgen", "П’ятикутник", "五角形", "오각형", "पंचभुज"], "Ութանկյուն": ["Octagon", "Восьмиугольник", "Octágono", "Octogone", "Achteck", "Ottagono", "八边形", "ثماني", "Octógono", "Sekizgen", "Восьмикутник", "八角形", "팔각형", "अष्टभुज"], "Ամպ": ["Cloud", "Облако", "Nube", "Nuage", "Wolke", "Nuvola", "云朵", "سحابة", "Nuvem", "Bulut", "Хмара", "雲", "구름", "बादल"], "Անվերջություն": ["Infinity", "Бесконечность", "Infinito", "Infini", "Unendlich", "Infinito", "无限", "اللانهاية", "Infinito", "Sonsuzluk", "Нескінченність", "無限大", "무한대", "अनंत"], "Իմ գրությունը": ["My text", "Мой текст", "Mi texto", "Mon texte", "Mein Text", "Il mio testo", "我的文字", "نصي", "Meu texto", "Yazım", "Мій напис", "自分の文字", "내 글자", "मेरा पाठ"], "Հանգիստ": ["Calm", "Спокойно", "Calmado", "Calme", "Ruhig", "Calmo", "平静", "هادئ", "Calmo", "Sakin", "Спокійно", "おだやか", "차분", "शांत"], "Բնական": ["Natural", "Естественно", "Natural", "Naturel", "Natürlich", "Naturale", "自然", "طبيعي", "Natural", "Doğal", "Природно", "自然", "자연스럽게", "स्वाभाविक"], "Խաղացկուն": ["Playful", "Игриво", "Juguetón", "Joueur", "Verspielt", "Giocoso", "活泼", "مرح", "Brincalhão", "Oyuncu", "Грайливо", "元気", "발랄", "चंचल"], "Դոնդող": ["Jelly", "Желе", "Gelatina", "Gelée", "Wackelpudding", "Gelatina", "果冻", "هلامي", "Gelatina", "Jöle", "Желе", "ゼリー", "젤리", "जेली"], "Ինքնաշարժ": ["Auto motion", "Самодвижение", "Movimiento propio", "Mouvement auto", "Eigenbewegung", "Moto automatico", "自动运动", "حركة تلقائية", "Movimento automático", "Kendiliğinden hareket", "Саморух", "自動の動き", "자동 움직임", "स्वतः गति"], "Լողալ": ["Float", "Парить", "Flotar", "Flotter", "Schweben", "Fluttua", "漂浮", "طفو", "Flutuar", "Süzül", "Ширяти", "ふわふわ", "둥실", "तैरना"], "Շրջան": ["Circle", "Круг", "Círculo", "Cercle", "Kreis", "Cerchio", "圆周", "دائرة", "Círculo", "Daire", "Коло", "円", "원", "वृत्त"], "Ութաձև": ["Figure eight", "Восьмёрка", "Ocho", "Huit", "Acht", "Otto", "八字", "رقم ثمانية", "Oito", "Sekiz", "Вісімка", "8の字", "8자", "आठ का आकार"], "Ցատկոտել": ["Bounce", "Прыжки", "Rebotar", "Rebondir", "Hüpfen", "Rimbalza", "弹跳", "ارتداد", "Saltar", "Zıpla", "Стрибки", "はねる", "통통", "उछलना"], "Երաժշտական տուփ": ["Music box", "Шкатулка", "Caja de música", "Boîte à musique", "Spieluhr", "Carillon", "音乐盒", "صندوق موسيقى", "Caixa de música", "Müzik kutusu", "Скринька", "オルゴール", "오르골", "संगीत बक्सा"], "Թմբուկ": ["Drum", "Барабан", "Tambor", "Tambour", "Trommel", "Tamburo", "鼓", "طبلة", "Tambor", "Davul", "Барабан", "太鼓", "북", "ढोल"], "Թռչուն": ["Bird", "Птица", "Pájaro", "Oiseau", "Vogel", "Uccello", "鸟鸣", "طائر", "Pássaro", "Kuş", "Пташка", "鳥", "새", "पक्षी"], "Ռետրո": ["Retro", "Ретро", "Retro", "Rétro", "Retro", "Retrò", "复古", "ريترو", "Retrô", "Retro", "Ретро", "レトロ", "레트로", "रेट्रो"], "Գոնգ": ["Gong", "Гонг", "Gong", "Gong", "Gong", "Gong", "铜锣", "جرس كبير", "Gongo", "Gong", "Гонг", "銅鑼", "징", "घंटा"], "Դաշնամուր": ["Piano", "Пианино", "Piano", "Piano", "Klavier", "Pianoforte", "钢琴", "بيانو", "Piano", "Piyano", "Піаніно", "ピアノ", "피아노", "पियानो"], "Կրկնակի": ["Double", "Двойной", "Doble", "Double", "Doppelt", "Doppia", "双击", "مزدوج", "Duplo", "Çift", "Подвійна", "2回", "두 번", "दोहरा"], "Սրտի զարկ": ["Heartbeat", "Сердцебиение", "Latido", "Battement", "Herzschlag", "Battito", "心跳", "نبض القلب", "Batimento", "Kalp atışı", "Серцебиття", "鼓動", "심장 박동", "धड़कन"]});
+Object.assign(words,{"Դասական գնդեր": ["Classic orbs", "Классические шары", "Esferas clásicas", "Sphères classiques", "Klassische Kugeln", "Sfere classiche", "经典球体", "كرات كلاسيكية", "Esferas clássicas", "Klasik küreler", "Класичні кулі", "定番の球", "기본 구슬", "क्लासिक गोले"], "Էկզոտիկ մրգեր": ["Exotic fruits", "Экзотические фрукты", "Frutas exóticas", "Fruits exotiques", "Exotische Früchte", "Frutti esotici", "异国水果", "فواكه استوائية", "Frutas exóticas", "Egzotik meyveler", "Екзотичні фрукти", "トロピカルフルーツ", "열대 과일", "विदेशी फल"], "Սլայմ, ավազ և օձ": ["Slime, sand and snake", "Слайм, песок и змея", "Slime, arena y serpiente", "Slime, sable et serpent", "Schleim, Sand und Schlange", "Slime, sabbia e serpente", "史莱姆、沙子和蛇", "سلايم ورمل وأفعى", "Slime, areia e cobra", "Slime, kum ve yılan", "Слайм, пісок і змія", "スライム・砂・ヘビ", "슬라임, 모래, 뱀", "स्लाइम, रेत और साँप"], "Կիվի": ["Kiwi", "Киви", "Kiwi", "Kiwi", "Kiwi", "Kiwi", "猕猴桃", "كيوي", "Kiwi", "Kivi", "Ківі", "キウイ", "키위", "कीवी"], "Վիշապի միրգ": ["Dragon fruit", "Питахайя", "Pitaya", "Fruit du dragon", "Drachenfrucht", "Frutto del drago", "火龙果", "فاكهة التنين", "Pitaia", "Ejder meyvesi", "Пітахая", "ドラゴンフルーツ", "용과", "ड्रैगन फ्रूट"], "Մարակույա": ["Passion fruit", "Маракуйя", "Maracuyá", "Fruit de la passion", "Maracuja", "Frutto della passione", "百香果", "فاكهة العاطفة", "Maracujá", "Çarkıfelek", "Маракуя", "パッションフルーツ", "패션후르츠", "पैशन फ्रूट"], "Նուռ": ["Pomegranate", "Гранат", "Granada", "Grenade", "Granatapfel", "Melagrana", "石榴", "رمان", "Romã", "Nar", "Гранат", "ザクロ", "석류", "अनार"], "Ձմերուկ": ["Watermelon", "Арбуз", "Sandía", "Pastèque", "Wassermelone", "Anguria", "西瓜", "بطيخ", "Melancia", "Karpuz", "Кавун", "スイカ", "수박", "तरबूज़"], "Նարինջ": ["Orange", "Апельсин", "Naranja", "Orange", "Orange", "Arancia", "橙子", "برتقال", "Laranja", "Portakal", "Апельсин", "オレンジ", "오렌지", "संतरा"], "Մանգո": ["Mango", "Манго", "Mango", "Mangue", "Mango", "Mango", "芒果", "مانجو", "Manga", "Mango", "Манго", "マンゴー", "망고", "आम"], "Պապայա": ["Papaya", "Папайя", "Papaya", "Papaye", "Papaya", "Papaia", "木瓜", "بابايا", "Mamão", "Papaya", "Папая", "パパイヤ", "파파야", "पपीता"], "Լիչի": ["Lychee", "Личи", "Lichi", "Litchi", "Litschi", "Litchi", "荔枝", "ليتشي", "Lichia", "Liçi", "Лічі", "ライチ", "리치", "लीची"], "Աստղամիրգ": ["Star fruit", "Карамбола", "Carambola", "Carambole", "Sternfrucht", "Carambola", "杨桃", "كارامبولا", "Carambola", "Yıldız meyvesi", "Карамбола", "スターフルーツ", "스타프루트", "कमरख"], "Կոկոս": ["Coconut", "Кокос", "Coco", "Noix de coco", "Kokosnuss", "Cocco", "椰子", "جوز الهند", "Coco", "Hindistan cevizi", "Кокос", "ココナッツ", "코코넛", "नारियल"], "Թուզ": ["Fig", "Инжир", "Higo", "Figue", "Feige", "Fico", "无花果", "تين", "Figo", "İncir", "Інжир", "イチジク", "무화과", "अंजीर"], "Կանաչ սլայմ": ["Green slime", "Зелёный слайм", "Slime verde", "Slime vert", "Grüner Schleim", "Slime verde", "绿色史莱姆", "سلايم أخضر", "Slime verde", "Yeşil slime", "Зелений слайм", "緑のスライム", "초록 슬라임", "हरा स्लाइम"], "Վարդագույն սլայմ": ["Pink slime", "Розовый слайм", "Slime rosa", "Slime rose", "Rosa Schleim", "Slime rosa", "粉色史莱姆", "سلايم وردي", "Slime rosa", "Pembe slime", "Рожевий слайм", "ピンクのスライム", "분홍 슬라임", "गुलाबी स्लाइम"], "Կապույտ սլայմ": ["Blue slime", "Синий слайм", "Slime azul", "Slime bleu", "Blauer Schleim", "Slime blu", "蓝色史莱姆", "سلايم أزرق", "Slime azul", "Mavi slime", "Синій слайм", "青いスライム", "파란 슬라임", "नीला स्लाइम"], "Ոսկե ավազ": ["Golden sand", "Золотой песок", "Arena dorada", "Sable doré", "Goldsand", "Sabbia dorata", "金沙", "رمل ذهبي", "Areia dourada", "Altın kum", "Золотий пісок", "金の砂", "황금 모래", "सुनहरी रेत"], "Գունավոր ավազ": ["Coloured sand", "Цветной песок", "Arena de colores", "Sable coloré", "Bunter Sand", "Sabbia colorata", "彩沙", "رمل ملون", "Areia colorida", "Renkli kum", "Кольоровий пісок", "カラーサンド", "색모래", "रंगीन रेत"], "Կանաչ օձ": ["Green snake", "Зелёная змея", "Serpiente verde", "Serpent vert", "Grüne Schlange", "Serpente verde", "青蛇", "أفعى خضراء", "Cobra verde", "Yeşil yılan", "Зелена змія", "緑のヘビ", "초록 뱀", "हरा साँप"], "Կորալե օձ": ["Coral snake", "Коралловая змея", "Serpiente coral", "Serpent corail", "Korallenschlange", "Serpente corallo", "珊瑚蛇", "أفعى مرجانية", "Cobra-coral", "Mercan yılanı", "Коралова змія", "サンゴヘビ", "산호뱀", "कोरल साँप"], "Մրգային էկրան": ["Fruit screen", "Фруктовый экран", "Pantalla de frutas", "Écran fruité", "Früchte-Bildschirm", "Schermo di frutta", "水果分屏", "شاشة الفواكه", "Tela de frutas", "Meyve ekranı", "Фруктовий екран", "フルーツ画面", "과일 화면", "फल स्क्रीन"], "Բազմապակի ռեժիմ": ["Multi-glass mode", "Режим мозаики", "Modo mosaico", "Mode mosaïque", "Mosaikmodus", "Modalità mosaico", "多格模式", "وضع الفسيفساء", "Modo mosaico", "Mozaik modu", "Режим мозаїки", "モザイクモード", "모자이크 모드", "मोज़ेक मोड"], "Բոլորը": ["All", "Все", "Todas", "Toutes", "Alle", "Tutte", "全部", "الكل", "Todas", "Tümü", "Усі", "すべて", "전체", "सभी"], "Մրգեր": ["Fruits", "Фрукты", "Frutas", "Fruits", "Früchte", "Frutti", "水果", "فواكه", "Frutas", "Meyveler", "Фрукти", "果物", "과일", "फल"], "Հպեք՝ փոխելու համար, պահեք՝ ընտրելու համար": ["Tap to change, hold to choose", "Нажмите, чтобы сменить, удерживайте, чтобы выбрать", "Toca para cambiar, mantén para elegir", "Touchez pour changer, maintenez pour choisir", "Tippen zum Wechseln, halten zum Wählen", "Tocca per cambiare, tieni premuto per scegliere", "点按更换，长按选用", "المس للتغيير، واضغط مطولاً للاختيار", "Toque para trocar, segure para escolher", "Değiştirmek için dokun, seçmek için basılı tut", "Торкніться, щоб змінити, утримуйте, щоб вибрати", "タップで変更、長押しで選択", "탭하여 변경, 길게 눌러 선택", "बदलने के लिए टैप करें, चुनने के लिए दबाए रखें"]});
+Object.assign(words,{"Ժելե": ["Jelly", "Желе", "Gelatina", "Gelée", "Wackelpudding", "Gelatina", "果冻", "هلام", "Gelatina", "Jöle", "Желе", "ゼリー", "젤리", "जेली"], "Ելակի ժելե": ["Strawberry jelly", "Клубничное желе", "Gelatina de fresa", "Gelée de fraise", "Erdbeergelee", "Gelatina di fragola", "草莓果冻", "هلام الفراولة", "Gelatina de morango", "Çilekli jöle", "Полуничне желе", "いちごゼリー", "딸기 젤리", "स्ट्रॉबेरी जेली"], "Նարնջի ժելե": ["Orange jelly", "Апельсиновое желе", "Gelatina de naranja", "Gelée d’orange", "Orangengelee", "Gelatina d’arancia", "橙子果冻", "هلام البرتقال", "Gelatina de laranja", "Portakallı jöle", "Апельсинове желе", "オレンジゼリー", "오렌지 젤리", "संतरा जेली"], "Լայմի ժելե": ["Lime jelly", "Лаймовое желе", "Gelatina de lima", "Gelée de citron vert", "Limettengelee", "Gelatina di lime", "青柠果冻", "هلام الليمون الأخضر", "Gelatina de limão", "Misket limonlu jöle", "Лаймове желе", "ライムゼリー", "라임 젤리", "नींबू जेली"], "Հապալասի ժելե": ["Blueberry jelly", "Черничное желе", "Gelatina de arándanos", "Gelée de myrtille", "Blaubeergelee", "Gelatina di mirtillo", "蓝莓果冻", "هلام التوت الأزرق", "Gelatina de mirtilo", "Yaban mersinli jöle", "Чорничне желе", "ブルーベリーゼリー", "블루베리 젤리", "ब्लूबेरी जेली"], "Խաղողի ժելե": ["Grape jelly", "Виноградное желе", "Gelatina de uva", "Gelée de raisin", "Traubengelee", "Gelatina d’uva", "葡萄果冻", "هلام العنب", "Gelatina de uva", "Üzümlü jöle", "Виноградне желе", "ぶどうゼリー", "포도 젤리", "अंगूर जेली"]});
+Object.assign(words,{"Արջուկներ": ["Bears", "Мишки", "Ositos", "Oursons", "Bärchen", "Orsetti", "小熊", "دببة", "Ursinhos", "Ayıcıklar", "Ведмедики", "くまさん", "곰돌이", "भालू"], "Թավշյա արջուկ": ["Teddy bear", "Плюшевый мишка", "Osito de peluche", "Ours en peluche", "Teddybär", "Orsacchiotto", "泰迪熊", "دب محشو", "Ursinho de pelúcia", "Oyuncak ayı", "Плюшевий ведмедик", "テディベア", "테디베어", "टेडी बियर"], "Պանդա": ["Panda", "Панда", "Panda", "Panda", "Panda", "Panda", "熊猫", "باندا", "Panda", "Panda", "Панда", "パンダ", "판다", "पांडा"], "Բևեռային արջուկ": ["Polar bear", "Белый мишка", "Oso polar", "Ours polaire", "Eisbär", "Orso polare", "北极熊", "دب قطبي", "Urso polar", "Kutup ayısı", "Білий ведмедик", "シロクマ", "북극곰", "ध्रुवीय भालू"], "Ժելե արջուկ": ["Gummy bear", "Мармеладный мишка", "Osito de gominola", "Ourson gélifié", "Gummibär", "Orsetto gommoso", "小熊软糖", "دب الهلام", "Ursinho de goma", "Jelibon ayı", "Желейний ведмедик", "グミベア", "곰 젤리", "गमी बियर"], "Արջուկ": ["Bear", "Мишка", "Osito", "Ourson", "Bärchen", "Orsetto", "小熊", "دب", "Ursinho", "Ayıcık", "Ведмедик", "くま", "곰", "भालू"]});
+Object.assign(words,{"Անակնկալի տոնախմբություն": ["Surprise effects", "Эффекты сюрприза", "Efectos sorpresa", "Effets surprise", "Überraschungseffekte", "Effetti a sorpresa", "惊喜特效", "تأثيرات المفاجأة", "Efeitos surpresa", "Sürpriz efektleri", "Ефекти сюрпризу", "サプライズ演出", "깜짝 효과", "सरप्राइज़ प्रभाव"]});
+const nodes=[];
+const walk=document.createTreeWalker($('panel'),NodeFilter.SHOW_TEXT);
+const collect=w=>{while(w.nextNode()){const n=w.currentNode,key=n.textContent.trim();if(words[key])nodes.push([n,key])}};
+collect(walk);
+collect(document.createTreeWalker($('tip'),NodeFilter.SHOW_TEXT));
+function translate(){
+  const i={en:0,ru:1,es:2,fr:3,de:4,it:5,zh:6,ar:7,pt:8,tr:9,uk:10,ja:11,ko:12,hi:13}[S.lang];
+  nodes.forEach(([n,key])=>n.textContent=i===undefined?key:words[key][i]);
+  document.documentElement.lang=S.lang;
+  $('hint').textContent=['Tap or drag the orb','Коснитесь или потяните шар','Toca o arrastra la esfera','Touchez ou faites glisser la sphère','Tippe oder ziehe die Kugel','Tocca o trascina la sfera','点按或拖动球体','المس الكرة أو اسحبها','Toque ou arraste a esfera','Küreye dokunun veya sürükleyin','Торкніться або потягніть кулю','球をタップまたはドラッグ','구슬을 탭하거나 끌어 보세요','गोले को छुएँ या खींचें'][i]||'Հպեք կամ քաշեք գունդը';
+  $('panel').dir=$('tip').dir=$('hint').dir=S.lang==='ar'?'rtl':'ltr';
+  $('gear').setAttribute('aria-label',i===undefined?'Կարգավորումներ':words['Կարգավորումներ'][i]);
+  $('close').setAttribute('aria-label',i===undefined?'Փակել':['Close','Закрыть','Cerrar','Fermer','Schließen','Chiudi','关闭','إغلاق','Fechar','Kapat','Закрити','閉じる','닫기','बंद करें'][i]);
+}
+$('lang').onchange=e=>{S.lang=e.target.value;syncUI();save()};
+$('gear').onclick=()=>panel.classList.toggle('open');
+$('close').onclick=()=>panel.classList.remove('open');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function syncUI(){
+  $('lang').value=S.lang;
+  translate();
+  ['fxFinger','fxShine','fxTrail'].forEach((id,i)=>$(id).checked=fxFor(S.style)[i]);
+  for(const k in defaults){
+    if(k==='lang'||k==='fx')continue;
+    const el=$(k);
+    if($(k).classList.contains('chips'))[...el.children].forEach(c=>c.classList.toggle('on',+c.dataset.v===S[k]));
+    else if(el.type==='checkbox')el.checked=S[k];else el.value=S[k];
+  }
+}
+// նոր տարբերակների կոճակները
+let extrasReady=false;
+function buildExtras(){
+  if(extrasReady)return;
+  extrasReady=true;
+  const keep=[W,H];W=W||innerWidth;H=H||innerHeight;
+  const add=(id,value,css,text,mood)=>{
+    const x=document.createElement('button');x.className='dot';
+    if(mood)x.dataset.m=mood;else x.dataset.v=value;
+    if(css)x.style.background=css;
+    x.textContent=text||'';x.setAttribute('aria-label',id+' '+value);$(id).appendChild(x);
+  };
+  const icon=draw=>{
+    const c=document.createElement('canvas');c.width=c.height=88;const g=c.getContext('2d');
+    g.fillStyle='#eceef6';g.fillRect(0,0,88,88);draw(g);return 'url('+c.toDataURL()+') center/cover';
+  };
+  for(let i=0;i<20;i++){
+    const [a,b]=DUOS[i];
+    add('style',28+i,['repeating-conic-gradient(A 0 45deg,B 45deg 90deg)','repeating-linear-gradient(A 0 6px,B 6px 12px)',
+      'radial-gradient(B 30%,A 34%) 0 0/15px 15px','linear-gradient(135deg,A,B,A,B)','repeating-radial-gradient(A 0 5px,B 5px 10px)'][i%5].replace(/A/g,a).replace(/B/g,b));
+    add('wall',25+i,icon(g=>{g.scale(88/W,88/W);g.translate(0,-(H-W)/2);wallpaper(g,25+i)}));
+    add('shape',18+i,icon(g=>{g.fillStyle='#5b6cc9';g.beginPath();
+      for(let k=0;k<=180;k++){const t=k/180*Math.PI*2,f=radial(SHAPES[i],t)*30;g.lineTo(44+Math.sin(t)*f,44-Math.cos(t)*f)}g.fill()}));
+    add('palette',14+i,'conic-gradient('+palettes[14+i].join()+','+palettes[14+i][0]+')');
+    add('sparkc',5+i,SWATCH[i]);
+    add('bcolor',3+i,'radial-gradient(circle at 34% 30%,#fff,'+SWATCH[i]+' 55%)');
+    add('tone',15+i,'','♪'+(i+1));
+    add('power',5+i,'','≋'+(i+1));
+    add('path',4+i,icon(g=>{const [a,b,p]=PATHS[i];g.strokeStyle='#5b6cc9';g.lineWidth=4;g.beginPath();
+      for(let k=0;k<=240;k++){const t=k/240*Math.PI*2;g.lineTo(44+Math.sin(a*t+p)*32,44+Math.sin(b*t)*32)}g.stroke()}));
+    add('mood',i,'','◉'+(i+1),MOODS[i].join());
+  }
+  [W,H]=keep;
+  syncUI();
+}
+$('gear').addEventListener('click',buildExtras);
+
+for(const k in defaults){
+  if(k==='lang'||k==='fx')continue;
+  const el=$(k);
+  if($(k).classList.contains('chips')){
+    el.onclick=e=>{
+      const v=e.target.dataset.v;
+      if(v===undefined)return;
+      if(['style','wall','shape','palette'].includes(k))remember();
+      S[k]=+v;if(k==='style'&&S.style===3)S.palette=0;if(k==='tone'){unlock();play()}if(k==='power')buzz();
+      if(k==='wall'){photo=null;$('photo').value='';paintBg()}
+      if(k==='style'){unlock();play();photo=null;$('photo').value='';paintBg();poke(0,S.size*.03);ripple=0}
+      syncUI();save();
+    };
+  }else el.oninput=()=>{S[k]=el.type==='checkbox'?el.checked:el.type==='text'?el.value:+el.value;if(k==='title')paintBg();if(k==='gravity'){unlock();setGravity(S.gravity);if(S.gravity)panel.classList.remove('open')}if(k==='text')paintBg();save()};
+}
+$('photo').onchange=e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const img=new Image();
+  img.onload=()=>{photo=img;paintBg();URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(file);
+};
+$('revive').onclick=()=>{revive();panel.classList.remove('open')};
+$('reset').onclick=()=>{revive();melt=0;drops.forEach(d=>d.life=0);S={...defaults};photo=null;$('photo').value='';syncUI();paintBg();save()};
+
+// կիսված էկրան
+let divided=false,snap=false;
+let parts=2,arrange=0,colSize=[],rowSize=[];
+const template=list=>list.map(v=>'minmax(0,'+v+'fr)').join(' ');
+function handles(){
+  const box=$('panes');
+  box.querySelectorAll('.grip').forEach(g=>g.remove());
+  const cs=getComputedStyle(box),gap=parseFloat(cs.columnGap)||0;
+  const px=v=>v.split(' ').map(parseFloat);
+  const cols=px(cs.gridTemplateColumns),rows=px(cs.gridTemplateRows);
+  const left=parseFloat(cs.paddingLeft),top=parseFloat(cs.paddingTop);
+  const start=(list,i,base)=>base+list.slice(0,i).reduce((a,b)=>a+b+gap,0);
+  const add=(axis,i,x,y)=>{
+    const grip=document.createElement('div');
+    grip.className='grip '+axis;grip.style.left=x+'px';grip.style.top=y+'px';
+    box.appendChild(grip);
+    grip.onpointerdown=e=>{
+      e.preventDefault();grip.setPointerCapture(e.pointerId);
+      const sizes=axis==='col'?colSize:rowSize,real=axis==='col'?cols:rows;
+      const from=axis==='col'?e.clientX:e.clientY,a=real[i],b=real[i+1],sum=sizes[i]+sizes[i+1];
+      const min=Math.min(90,(a+b)/2);
+      let at=from,queued=false;
+      frames().forEach(f=>f.style.pointerEvents='none');
+      grip.onpointermove=ev=>{
+        at=axis==='col'?ev.clientX:ev.clientY;
+        grip.style[axis==='col'?'left':'top']=(axis==='col'?x:y)+Math.max(min-a,Math.min(b-min,at-from))+'px';
+        if(queued)return;
+        queued=true;
+        requestAnimationFrame(()=>{
+          queued=false;
+          const na=Math.max(min,Math.min(a+b-min,a+at-from));
+          sizes[i]=sum*na/(a+b);sizes[i+1]=sum-sizes[i];
+          box.style[axis==='col'?'gridTemplateColumns':'gridTemplateRows']=template(sizes);
+        });
+      };
+      grip.onpointerup=grip.onpointercancel=()=>requestAnimationFrame(()=>{
+        frames().forEach(f=>f.style.pointerEvents='');handles();
+      });
+    };
+  };
+  for(let i=0;i<cols.length-1;i++)add('col',i,start(cols,i+1,left)-gap/2,start(rows,rows.length-1,top)+rows[rows.length-1]/2);
+  for(let i=0;i<rows.length-1;i++)add('row',i,start(cols,cols.length-1,left)+cols[cols.length-1]/2,start(rows,i+1,top)-gap/2);
+}
+const frames=()=>[...$('panes').querySelectorAll('iframe')];
+function layout(){
+  // 0՝ ավտոմատ, 1՝ իրար տակ, 2՝ կողք կողքի, 3՝ մեկը մեծ
+  const tall=innerHeight>=innerWidth,box=$('panes'),list=frames();
+  let cols,rows;
+  if(arrange===1){cols=1;rows=parts}
+  else if(arrange===2){cols=parts;rows=1}
+  else if(arrange===3){cols=tall?parts-1:2;rows=tall?2:parts-1}
+  else{const short=parts<4?1:2,long=Math.ceil(parts/short);cols=tall?short:long;rows=tall?long:short}
+  colSize=arrange===3&&!tall?[2,1]:Array(cols).fill(1);
+  rowSize=arrange===3&&tall?[2,1]:Array(rows).fill(1);
+  box.style.gridTemplateColumns=template(colSize);
+  box.style.gridTemplateRows=template(rowSize);
+  list.forEach((f,i)=>{
+    f.style.gridColumn=f.style.gridRow='';
+    if(arrange===3&&i===0){if(tall)f.style.gridColumn='1 / -1';else f.style.gridRow='1 / -1'}
+  });
+  if(arrange===0&&parts>4&&parts%2)list[parts-1].style[tall?'gridColumn':'gridRow']='span 2';
+  $('arrange').textContent=['▦','▤','▥','⬒'][arrange];
+  $('count').textContent=parts;
+  $('less').disabled=parts<=2;$('more').disabled=parts>=8;
+  handles();
+}
+function setParts(count){
+  parts=Math.max(2,Math.min(8,count));
+  frames().slice(parts).forEach(f=>f.remove());
+  for(let n=frames().length+1;n<=parts;n++){
+    const f=document.createElement('iframe');
+    f.title='Orb '+n;
+    f.srcdoc=source.replace('<head>','<head><script>window.PANE='+n+'<\/script>');
+    $('panes').insertBefore(f,$('bar'));
+  }
+  layout();
+}
+function openPanes(count){
+  divided=true;panel.classList.remove('open');
+  $('panes').classList.add('open');
+  setParts(count);
+  $('tip').hidden=false;
+}
+$('ok').onclick=()=>$('tip').hidden=true;
+const send=m=>frames().forEach(f=>f.contentWindow.postMessage(m,'*'));
+addEventListener('resize',()=>{if(divided)layout()});
+$('parts').onclick=e=>{const v=+e.target.dataset.v;if(v)openPanes(v)};
+$('less').onclick=()=>setParts(parts-1);
+$('more').onclick=()=>setParts(parts+1);
+$('arrange').onclick=()=>{arrange=(arrange+1)%4;layout()};
+$('mix').onclick=()=>send({orb:'mix'});
+$('same').onclick=()=>send({orb:'apply',look:look()});
+$('toggle').onclick=()=>{$('bar').classList.toggle('shut');handles()};
+const fruitPanes=()=>{
+  const start=Math.floor(Math.random()*12);
+  frames().forEach((f,i)=>{
+    const msg={orb:'apply',look:{style:48+(start+i*5)%12,shape:0,text:false}};
+    f.contentWindow.postMessage(msg,'*');f.onload=()=>setTimeout(()=>f.contentWindow.postMessage(msg,'*'),150);
+  });
+};
+$('fruit').onclick=fruitPanes;
+$('fruits').onclick=()=>{openPanes(divided?parts:4);fruitPanes()};
+const markSet=()=>[...$('gset').children].forEach(c=>c.classList.toggle('on',+c.dataset.g===gridSet));
+$('gset').onclick=e=>{const v=e.target.dataset.g;if(v!==undefined){gridSet=+v;markSet()}};
+markSet();
+$('gcount').onclick=e=>{const n=+e.target.dataset.n;if(n)openGrid(n)};
+$('gexit').onclick=closeGrid;
+$('gmix').onclick=()=>{grid=shuffled(gridSet,grid.length).map(style=>({style,k:0,v:.3}));play()};
+$('merge').onclick=()=>{
+  divided=false;$('panes').classList.remove('open');
+  frames().forEach(f=>f.remove());
+};
+
+// արագ գործողություններ
+const look=()=>{const {lang,...rest}=S;return rest};
+function apply(next){
+  const wasGravity=S.gravity;
+  Object.assign(S,next);
+  if(wasGravity||state!=='idle'){revive();melt=0;drops.forEach(d=>d.life=0)}
+  photo=null;$('photo').value='';
+  syncUI();paintBg();save();poke(0,S.size*.03);ripple=0;
+}
+const any=n=>Math.floor(Math.random()*n);
+const past=[];
+function remember(){past.push(look());if(past.length>30)past.shift()}
+// ── անակնկալի տոնախմբություն ──
+const party=$('party'),pc=party.getContext('2d');
+let bits=[],partyOn=false;
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=list=>list[Math.floor(Math.random()*list.length)];
+const tint=()=>'hsl('+Math.floor(Math.random()*360)+',90%,62%)';
+function bit(o){bits.push({x:0,y:0,vx:0,vy:0,g:0,age:0,max:200,size:10,rot:0,vr:0,wave:0,kind:'dot',color:'#fff',...o})}
+function animateParty(){
+  const D2=Math.min(devicePixelRatio||1,2);
+  if(party.width!==Math.round(innerWidth*D2)||party.height!==Math.round(innerHeight*D2)){party.width=Math.round(innerWidth*D2);party.height=Math.round(innerHeight*D2)}
+  pc.setTransform(D2,0,0,D2,0,0);pc.clearRect(0,0,innerWidth,innerHeight);
+  bits=bits.filter(p=>p.age<p.max);
+  bits.forEach(p=>{
+    p.age++;
+    if(p.age<0)return;
+    if(p.orbit){const h=blobs[0],a=p.orbit+p.age*.04,d=radius()*(1.45+.15*Math.sin(p.age*.05+p.orbit));p.x=h.x+Math.cos(a)*d;p.y=h.y+Math.sin(a)*d*.8}
+    else{p.vy+=p.g;p.x+=p.vx+Math.sin(p.age*.07+p.rot)*p.wave;p.y+=p.vy}
+    p.rot+=p.vr;
+    pc.save();pc.globalAlpha=Math.min(1,(p.max-p.age)/30,p.age/6);pc.translate(p.x,p.y);
+    if(p.kind==='text'){pc.rotate(p.vr?p.rot:Math.sin(p.age*.06)*.25);pc.font=p.size+'px system-ui';pc.textAlign='center';pc.textBaseline='middle';pc.fillStyle='#000';pc.fillText(p.color,0,0)}
+    else if(p.kind==='paper'){pc.rotate(p.rot);pc.fillStyle=p.color;pc.fillRect(-p.size/2,-p.size/4,p.size,p.size/2*Math.abs(Math.cos(p.age*.12+p.rot))+1)}
+    else if(p.kind==='ring'){pc.strokeStyle=p.color;pc.lineWidth=7;pc.beginPath();pc.arc(0,0,p.size+p.age*5,0,7);pc.stroke()}
+    else if(p.kind==='bubble'){pc.strokeStyle='rgba(120,150,255,.8)';pc.fillStyle='rgba(180,210,255,.18)';pc.lineWidth=1.5;pc.beginPath();pc.arc(0,0,p.size,0,7);pc.fill();pc.stroke();
+      pc.fillStyle='#fff';pc.beginPath();pc.arc(-p.size*.35,-p.size*.35,p.size*.2,0,7);pc.fill()}
+    else if(p.kind==='streak'){const g=pc.createLinearGradient(0,0,-p.vx*9,-p.vy*9);g.addColorStop(0,p.color);g.addColorStop(1,'transparent');
+      pc.strokeStyle=g;pc.lineWidth=p.size;pc.lineCap='round';pc.beginPath();pc.moveTo(0,0);pc.lineTo(-p.vx*9,-p.vy*9);pc.stroke()}
+    else{pc.shadowColor=p.color;pc.shadowBlur=8;pc.fillStyle=p.color;pc.beginPath();pc.arc(0,0,p.size,0,7);pc.fill()}
+    pc.restore();
+  });
+  if(bits.length)requestAnimationFrame(animateParty);
+  else{partyOn=false;pc.clearRect(0,0,innerWidth,innerHeight)}
+}
+function explode(x,y,color,count,delay){
+  for(let i=0;i<count;i++){const a=i/count*6.283+rnd(-.1,.1),v=rnd(2.5,6);
+    bit({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.07,age:-delay,max:80,size:rnd(2,4),color:color||tint()})}
+}
+const many=n=>Math.round(n*(PANE?.4:1));
+// ինչ-որ բան թափվում է վերևից կամ բարձրանում ներքևից
+function shower(chars,count,up){
+  for(let i=0;i<many(count);i++)bit({kind:'text',color:pick(chars),x:rnd(0,innerWidth),y:up?innerHeight+40:-40,
+    vy:up?-rnd(1.6,3.6):rnd(1.8,4.2),age:-rnd(0,90),max:420,size:rnd(22,44),wave:rnd(.2,1.4),vr:up?0:rnd(-.04,.04)});
+}
+const SHOWS=[
+  ['🎊',()=>{for(let i=0;i<many(190);i++)bit({kind:'paper',x:rnd(0,innerWidth),y:-20,vx:rnd(-1,1),vy:rnd(1,4),g:.025,age:-rnd(0,70),max:260,size:rnd(8,15),rot:rnd(0,6),vr:rnd(-.15,.15),wave:1,color:tint()})}],
+  ['🎆',()=>{for(let i=0;i<7;i++)explode(rnd(innerWidth*.15,innerWidth*.85),rnd(innerHeight*.12,innerHeight*.55),tint(),many(46),i*22)}],
+  ['🍓',()=>shower(['🍓','🥝','🍍','🥭','🍉','🍒','🍑','🍋'],55)],
+  ['💖',()=>shower(['❤️','💖','💜','💙','🧡','💚'],45,true)],
+  ['🌠',()=>{for(let i=0;i<many(34);i++)bit({kind:'streak',x:rnd(-innerWidth*.3,innerWidth*.9),y:rnd(-80,innerHeight*.4),vx:rnd(6,10),vy:rnd(4,7),age:-rnd(0,130),max:120,size:rnd(2,4),color:pick(['#ffb300','#7b61ff','#00b7ff','#ff5ca8'])})}],
+  ['❄️',()=>shower(['❄️','❄️','❅','⛄'],65)],
+  ['🫧',()=>{for(let i=0;i<many(70);i++)bit({kind:'bubble',x:rnd(0,innerWidth),y:innerHeight+30,vy:-rnd(1.5,4),age:-rnd(0,100),max:330,size:rnd(7,30),wave:rnd(.3,1)})}],
+  ['🎈',()=>shower(['🎈','🎈','🎈','🎁'],30,true)],
+  ['🧸',()=>shower(['🧸','🐻','🐼','🐨','🐻‍❄️'],30)],
+  ['🦋',()=>shower(['🦋','🦋','🐝','🐞'],28,true)],
+  ['🌸',()=>shower(['🌸','🌺','🌼','🌷','🍃'],50)],
+  ['🍭',()=>shower(['🍭','🍬','🍩','🧁','🍫','🍪'],45)],
+  ['🐠',()=>{for(let i=0;i<many(22);i++)bit({kind:'text',color:pick(['🐠','🐟','🐡','🐙','🐳']),x:innerWidth+40,y:rnd(innerHeight*.05,innerHeight*.95),vx:-rnd(2,4.5),age:-rnd(0,100),max:340,size:rnd(26,48),wave:0})}],
+  ['🌈',()=>{const h=blobs[0];['#ff4d6d','#ff9f1c','#ffd60a','#38d97a','#3aa8ff','#8b5cf6'].forEach((c,i)=>bit({kind:'ring',x:h.x,y:h.y,color:c,size:radius(),age:-i*7,max:110}))}],
+  ['✨',()=>{const h=blobs[0];for(let i=0;i<4;i++)explode(h.x,h.y,pick(['#ffc531','#ffdf7e','#ff9d00']),many(55),i*14)}],
+  ['🪐',()=>{for(let i=0;i<12;i++)bit({kind:'text',color:pick(['⭐','🌙','🪐','☄️','🛸','🌟']),orbit:i*.524,max:320,size:30})}],
+  ['💦',()=>{revive();burst(18);setTimeout(revive,1700)}],
+  ['🌀',()=>{stunt={type:'spin',from:performance.now(),until:performance.now()+3500}}],
+  ['🤸',()=>{stunt={type:'jump',from:performance.now(),until:performance.now()+3800}}],
+  ['🫨',()=>{for(let i=0;i<7;i++)setTimeout(()=>{poke(rnd(0,6.3),S.size*.12);buzz()},i*260)}],
+  ['🔍',()=>{stunt={type:'grow',from:performance.now(),until:performance.now()+2800}}],
+  ['👯',()=>{const h=blobs[0];for(let i=0;i<14;i++)bit({kind:'text',color:'🔮',x:h.x,y:h.y,vx:Math.cos(i*.449)*3.2,vy:Math.sin(i*.449)*3.2,max:130,size:34,vr:.08})}]
+];
+let lastShow=-1;
+function celebrate(forced){
+  if(!S.fest||matchMedia('(prefers-reduced-motion: reduce)').matches&&forced===undefined)return;
+  let i=forced===undefined?any(SHOWS.length):forced;
+  if(i===lastShow&&forced===undefined)i=(i+1)%SHOWS.length;
+  lastShow=i;
+  const [icon,run]=SHOWS[i];
+  run();toast(icon);buzz();
+  // երբեմն երկու անակնկալ միանգամից
+  if(forced===undefined&&Math.random()<.25)SHOWS[any(12)][1]();
+  if(bits.length&&!partyOn){partyOn=true;requestAnimationFrame(animateParty)}
+}
+function surprise(){unlock();remember();const style=any(76);apply({style,wall:any(45),palette:style===3?0:any(34),shape:any(39)});play();celebrate()}
+$('undo').onclick=()=>{const prev=past.pop();if(prev)apply(prev);else toast(say('Դատարկ է'))};
+let slideshow=0;
+$('show').onclick=()=>{
+  if(slideshow){clearInterval(slideshow);slideshow=0}
+  else{surprise();slideshow=setInterval(surprise,7000);panel.classList.remove('open')}
+  $('show').classList.toggle('on',!!slideshow);
+};
+$('breathe').onclick=()=>{
+  breathing=breathing?0:performance.now();inhaling=null;
+  $('breathe').classList.toggle('on',!!breathing);
+  if(breathing){revive();panel.classList.remove('open')}
+};
+$('mood').onclick=e=>{
+  const m=e.target.dataset.m;
+  if(!m)return;
+  [S.thick,S.wobble,S.float]=m.split(',').map(Number);syncUI();save();poke(0,S.size*.05);
+};
+$('surprise').onclick=()=>{panel.classList.remove('open');surprise()};
+const fxIds=['fxFinger','fxShine','fxTrail'];
+const setFx=(style,values)=>{S.fx={...(S.fx||{}),[style]:values}};
+const clearSparks=()=>sparks.forEach(p=>p.life=0);
+fxIds.forEach((id,i)=>$(id).onchange=e=>{
+  const values=[...fxFor(S.style)];values[i]=e.target.checked;setFx(S.style,values);clearSparks();save();
+});
+$('fxAll').onclick=()=>{
+  const values=[...fxFor(S.style)];
+  for(let n=0;n<76;n++)setFx(n,[...values]);
+  save();toast(say('Պահպանված է'));
+};
+$('fxNone').onclick=()=>{
+  for(let n=0;n<76;n++)setFx(n,[false,false,false]);
+  S.bubbles=false;S.showdrops=false;clearSparks();syncUI();save();
+};
+$('sizes').onclick=e=>{const v=+e.target.dataset.v;if(v){S.size=v;syncUI();save();poke(0,v*.03)}};
+addEventListener('message',e=>{
+  const m=e.data;
+  if(!PANE||e.source!==parent||!m)return;
+  if(m.orb==='mix')surprise();
+  if(m.orb==='apply')apply(m.look);
+});
+function toast(text){
+  const h=$('hint');h.textContent=text;h.classList.remove('off');h.style.opacity=.7;
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>{h.style.opacity=0;h.classList.add('off')},2200);
+}
+const say=key=>{const i={en:0,ru:1,es:2,fr:3,de:4,it:5,zh:6,ar:7,pt:8,tr:9,uk:10,ja:11,ko:12,hi:13}[S.lang];return i===undefined?key:words[key][i]};
+$('clean').onclick=()=>{
+  panel.classList.remove('open');document.body.classList.add('clean');
+  toast(say('Կրկնակի հպեք՝ վերադառնալու համար'));
+};
+let tapped=0;
+cv.addEventListener('pointerdown',()=>{
+  const now=Date.now();
+  if(now-tapped<350){document.body.classList.remove('clean');$('hint').style.opacity=0}
+  tapped=now;
+});
+let keeping=false;
+$('favs').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.id==='keep'){keeping=!keeping;b.classList.toggle('on',keeping);return}
+  const slot='orbFav'+b.dataset.slot;
+  try{
+    if(keeping){
+      localStorage.setItem(slot,JSON.stringify(look()));
+      keeping=false;$('keep').classList.remove('on');toast(say('Պահպանված է')+' ★ '+b.dataset.slot);
+    }else{
+      const saved=localStorage.getItem(slot);
+      if(saved)apply(JSON.parse(saved));else toast(say('Դատարկ է'));
+    }
+  }catch(err){}
+};
+$('shot').onclick=()=>{panel.classList.remove('open');snap=true};
+function capture(){
+  snap=false;
+  cv.toBlob(blob=>{
+    if(!blob)return;
+    const file=new File([blob],'liquid-glass-orb.png',{type:'image/png'});
+    const download=()=>{
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    };
+    if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')download()});
+    else download();
+  });
+}
+
+if(PANE){$('split').remove();$('multi').remove();$('hint').style.display='none'}
+
+if(gl){
+  addEventListener('resize',resize);
+  syncUI();resize();
+  requestAnimationFrame(loop);
+}
+// PWA. առանց համացանցի աշխատելու համար
+if(!window.PANE&&'serviceWorker' in navigator&&location.protocol==='https:'||!window.PANE&&location.hostname==='localhost')
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
